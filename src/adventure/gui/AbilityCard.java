@@ -66,9 +66,9 @@ public class AbilityCard extends JButton {
      */
     private static String effect(Ability ability,GameCharacter hero) {
         if(ability.damage()>0&&ability.block()>0)
-            return "DMG "+(ability.damage()+hero.getPower())+" / BLK "+(ability.block()+hero.getDefense());
-        if(ability.damage()>0) return "DMG "+(ability.damage()+hero.getPower());
-        if(ability.block()>0) return "BLOCK "+(ability.block()+hero.getDefense());
+            return "DMG "+hero.outgoingDamage(ability.damage()+hero.getPower())+" / BLK "+hero.blockAmount(ability.block());
+        if(ability.damage()>0) return "DMG "+hero.outgoingDamage(ability.damage()+hero.getPower());
+        if(ability.block()>0) return "BLOCK "+hero.blockAmount(ability.block());
         if(ability.heal()>0) return "HEAL "+(ability.heal()+hero.getPower()/2);
         return "UTILITY";
     }
@@ -80,7 +80,7 @@ public class AbilityCard extends JButton {
     private static String resource(Ability ability,GameCharacter hero) {
         String type=hero.getResourceName(); //rage, finesse, or mana
         if(ability.resourceCost()>0) return "-"+ability.resourceCost()+" "+type;
-        if(ability.gain()>0) return "+"+ability.gain()+" "+type;
+        if(ability.gain()>0) return "+"+hero.resourceGainAmount(ability.gain())+" "+type;
         return "No resource cost";
     }
     /** matches each existing move to a colored icon in the supplied art
@@ -191,4 +191,5 @@ public class AbilityCard extends JButton {
         art.dispose();
     }
 }
+
 

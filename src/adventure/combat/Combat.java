@@ -52,11 +52,11 @@ public class Combat {
         player.spendResource(skill.resourceCost());
         String result=player.getName()+" uses "+skill.name()+"."; //combat log
         if(skill.damage()>0) {
-            int dealt=enemy.takeDamage(skill.damage()+player.getPower()); //scaled dmg
+            int dealt=enemy.takeDamage(player.outgoingDamage(skill.damage()+player.getPower())); //scaled dmg
             result+=" Deals "+dealt+" damage.";
         }
         if(skill.block()>0) {
-            int shield=skill.block()+player.getDefense(); //scaled block
+            int shield=player.blockAmount(skill.block()); //scaled block
             block+=shield;
             result+=" Gains "+shield+" block.";
         }
@@ -80,7 +80,7 @@ public class Combat {
         String result; //enemy action message
         if(enemy.willAttack()) {
             int taken=Math.max(0,enemy.getDamage()-block); //unblocked dmg
-            player.takeDamage(taken);
+            taken=player.receiveDamage(taken);
             result=enemy.getName()+" attacks for "+taken+" damage after block.";
         } else {
             enemy.addBlock(8);
@@ -106,3 +106,4 @@ public class Combat {
     }
 
 }
+

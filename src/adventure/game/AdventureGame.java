@@ -2,51 +2,52 @@ package adventure.game;
 import adventure.characters.GameCharacter;
 import adventure.combat.Combat;
 import adventure.items.*;
+import adventure.items.Equipment.*;
 import adventure.world.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
-/** handles stage progress, gold, and equipment */
+/** handles stage progression, persistent shop stock, gold, and gear */
 public class AdventureGame {
-    /** current player */
-    private final GameCharacter player; //chosen hero
-    /** equipment inventory */
-    private final Inventory inventory=new Inventory(); //owned gear
-    /** current stage */
-    private Stage stage=new Stage(1); //zone
-    /** active battle */
-    private Combat combat; //null outside fights
-    /** active encounter type */
-    private NodeType encounter; //reward tier
-    /** next path row */
-    private int row; //0-3, boss last
-    /** saved currency */
-    private int gold; //shop funds
-    /** shop state */
-    private boolean shopping; //in shop node
-    /** adventure ended */
-    private boolean finished; //win or loss
-    /** final victory */
-    private boolean won; //all bosses cleared
-
-    /** starts game w/ selected character
-     * @param player chosen character
+    /** selected class */
+    private final GameCharacter player; //current hero
+    /** owned equipment */
+    private final Inventory inventory=new Inventory(); //bag and worn gear
+    /** run random generator */
+    private final Random random=new Random(); //shop and loot rolls
+    /** current zone */
+    private Stage stage=new Stage(1); //stage tier
+    /** active encounter */
+    private Combat combat; //null outside battle
+    /** encounter reward tier */
+    private NodeType encounter; //normal, elite, boss
+    /** path progress */
+    private int row; //row 0-3
+    /** gold balance */
+    private int gold; //currency
+    /** current shop inventory */
+    private final ArrayList<Equipment> shopStock=new ArrayList<>(); //stock stays stable until leaving shop
+    /** game flags */
+    private boolean shopping,finished,won; //shop and end states
+    /** creates a run
+     * @param player chosen hero
      */
     public AdventureGame(GameCharacter player) {
         if(player==null||!player.isAlive()) throw new IllegalArgumentException("Invalid character");
         this.player=player;
     }
-    /** gets available nodes
-     * @return current node choices
-     */
+    /** gets available nodes */
     public NodeType[] getOptions() { return stage.getOptions(row); }
-    /** visits chosen node w/o skipping rows
-     * @param choice 1-based node selection
-     * @return action result
+    /** selects a node
+     * @param choice one-based choice
+     * @return result message
      */
     public String chooseNode(int choice) {
         if(finished||combat!=null||shopping) return "Cannot choose a node right now.";
-        NodeType[] options=getOptions(); //valid branches
-        if(choice<1||choice>options.length) return "Invalid node. Try again.";
-        NodeType type=options[choice-1]; //selected location
+        NodeType[] choices=getOptions(); //available paths
+        if(choice<1||choice>choices.length) return "Invalid node. Try again.";
+        NodeType type=choices[choice-1]; //selected path
         switch(type) {
             case ENEMY,ELITE,BOSS -> {
                 encounter=type;
@@ -54,7 +55,7 @@ public class AdventureGame {
                 return "Encounter: "+combat.getEnemy().getName()+"!";
             }
             case TREASURE -> {
-                int found=20+stage.getNumber()*10; //gold loot
+                int found=player.goldReward(20+stage.getNumber()*10); //gold-find items
                 gold+=found;
                 row++;
                 return "You found "+found+" gold.";
@@ -67,76 +68,65 @@ public class AdventureGame {
             }
             case SHOP -> {
                 shopping=true;
+                shopStock.clear();
+                shopStock.addAll(EquipmentFactory.shop(stage.getNumber(),random)); //roll only once per visit
                 return "Shopkeeper: buy supplies or equipment.";
             }
         }
         return "Unknown node.";
     }
-    /** gets gear available for purchase
-     * @return shop equipment list
-     */
-    public Equipment[] getShopItems() {
-        int tier=stage.getNumber(); //stage difficulty
-        return new Equipment[]{
-            new Equipment("Guard Helmet",Equipment.Slot.HELMET,tier+1,0,14+tier*4,false),
-            new Equipment("Plate Armor",Equipment.Slot.ARMOR,2*tier+2,0,22+tier*4,false),
-            new Equipment("Swift Leggings",Equipment.Slot.LEGGINGS,tier+1,1,18+tier*4,false),
-            new Equipment("Focus Ring",Equipment.Slot.RING,0,tier*2,18+tier*5,false)
-        };
-    }
-    /** purchases one item for inventory
-     * @param index zero-based shop choice
-     * @return purchase result
+    /** lists remaining shop inventory */
+    public Equipment[] getShopItems() { return shopStock.toArray(Equipment[]::new); }
+    /** buys an item and removes it from this shop's stock
+     * @param index zero-based remaining stock index
+     * @return action result
      */
     public String buyGear(int index) {
         if(!shopping) return "You are not in a shop.";
-        Equipment[] items=getShopItems(); //shop stock
-        if(index<0||index>=items.length) return "Invalid shop item.";
-        Equipment item=items[index]; //selected gear
+        if(index<0||index>=shopStock.size()) return "Invalid shop item.";
+        Equipment item=shopStock.get(index); //chosen stock
         if(gold<item.getPrice()) return "Not enough gold.";
         gold-=item.getPrice();
         inventory.add(item);
+        shopStock.remove(index); //no duplicate purchases
         return "Purchased "+item.getName()+" for "+item.getPrice()+" gold. Open inventory to equip it.";
     }
-    /** buys healing without charging on failure
-     * @return purchase result
-     */
+    /** buys healing without charging on failure */
     public String buySupplies() {
         if(!shopping) return "You are not in a shop.";
         if(gold<15) return "Not enough gold.";
         if(player.getHealth()==player.getMaxHealth()) return "Health is already full.";
-        int before=player.getHealth(); //hp before purchase
+        int before=player.getHealth(); //prior health
         gold-=15;
         player.heal(25);
         return "Spent 15 gold and restored "+(player.getHealth()-before)+" HP.";
     }
-    /** exits shop and advances path
-     * @return exit message
-     */
+    /** exits shop and advances stage path */
     public String leaveShop() {
         if(!shopping) return "You are not in a shop.";
         shopping=false;
+        shopStock.clear();
         row++;
         return "You leave the shop.";
     }
-    /** equips a carried item outside fights
-     * @param index zero-based bag index
-     * @return action result
+    /** equips bag item outside battle
+     * @param index bag index
+     * @return result
      */
     public String equipItem(int index) {
         if(combat!=null||shopping||finished) return "Manage equipment from the map.";
         return inventory.equip(index,player);
     }
-    /** takes off gear outside fights
-     * @param slot zero-based gear slot
-     * @return action result
+    /** removes item outside battle
+     * @param slot slot index
+     * @return result
      */
     public String unequipItem(int slot) {
         if(combat!=null||shopping||finished) return "Manage equipment from the map.";
         return inventory.unequip(slot,player);
     }
-    /** grants fight rewards or ends run
-     * @return battle outcome
+    /** resolves battle and grants gold/elite loot
+     * @return win/loss message
      */
     public String resolveBattle() {
         if(combat==null||!combat.isOver()) return "The battle is still ongoing.";
@@ -145,15 +135,15 @@ public class AdventureGame {
             finished=true;
             return "Defeat! Your adventure ends in "+stage.getName()+".";
         }
-        int reward=(encounter==NodeType.ELITE?35:encounter==NodeType.BOSS?45:15)+stage.getNumber()*5; //win gold
+        int base=(encounter==NodeType.ELITE?35:encounter==NodeType.BOSS?45:15)+stage.getNumber()*5; //base gold
+        int reward=player.goldReward(base); //gold bonuses apply to rewards
         gold+=reward;
-        String extra=""; //elite loot message
+        String extra=""; //elite loot details
         if(encounter==NodeType.ELITE) {
-            String[] names={"Guardian Sigil","Sentinel Sigil","Reaper Sigil"}; //rare names
-            int tier=stage.getNumber(); //elite tier
-            Equipment drop=new Equipment(names[tier-1],Equipment.Slot.RING,2*tier,3*tier,0,true); //elite-only ring
+            Rarity floor=stage.getNumber()==3?Rarity.EPIC:Rarity.RARE; //guaranteed higher quality
+            Equipment drop=EquipmentFactory.roll(Slot.RING,stage.getNumber(),random,floor); //elite ring
             inventory.add(drop);
-            extra=" Elite drop: "+drop.getName()+".";
+            extra=" Elite drop: "+drop.getName()+" ["+drop.getRarity()+"].";
         }
         if(encounter==NodeType.BOSS) {
             if(stage.getNumber()==3) {
@@ -169,42 +159,25 @@ public class AdventureGame {
         row++;
         return "Enemy defeated! Collected "+reward+" gold."+extra;
     }
-    /** gets character
-     * @return chosen hero
-     */
+    /** accessors */
     public GameCharacter getPlayer() { return player; }
-    /** gets inventory
-     * @return gear bag and slots
-     */
+    /** gets inventory */
     public Inventory getInventory() { return inventory; }
-    /** gets zone
-     * @return active stage
-     */
+    /** gets zone */
     public Stage getStage() { return stage; }
-    /** gets battle
-     * @return active combat or null
-     */
+    /** gets active combat */
     public Combat getCombat() { return combat; }
-    /** gets row
-     * @return path progress
-     */
+    /** gets row */
     public int getRow() { return row; }
-    /** gets currency
-     * @return current gold
-     */
+    /** gets gold */
     public int getGold() { return gold; }
-    /** checks shop mode
-     * @return true in shop
-     */
+    /** checks shop */
     public boolean isShopping() { return shopping; }
-    /** checks end of adventure
-     * @return true after victory/defeat
-     */
+    /** checks run ended */
     public boolean isFinished() { return finished; }
-    /** checks final victory
-     * @return true if all stages cleared
-     */
+    /** checks victory */
     public boolean hasWon() { return won; }
 }
+
 
 

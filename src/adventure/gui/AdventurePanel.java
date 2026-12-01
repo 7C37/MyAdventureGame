@@ -76,7 +76,7 @@ public class AdventurePanel extends JPanel {
      * @param message latest result or error
      */
     private void refresh(String message) {
-        SoundManager.playMusic(game.getCombat()==null?"exploration":"battle"); //switch at battle boundaries
+        SoundManager.playMusic(game.getCombat()==null?"exploration":"battle"); //switch only at battle boundaries
         removeAll();
         if(game.getCombat()!=null) {
             battlePanel.start(game.getCombat(),game.getStage().getName(),()->refresh(game.resolveBattle()),exit);
@@ -94,7 +94,7 @@ public class AdventurePanel extends JPanel {
             scroll.setBorder(null);
             scroll.getViewport().setBackground(getBackground());
             scroll.getViewport().addComponentListener(new ComponentAdapter() {
-                /** resizes menu controls when viewport changes */
+                /** resizes menu controls when the viewport changes */
                 @Override public void componentResized(ComponentEvent e) { resizeColumn(panel,scroll); }
             });
             add(scroll,BorderLayout.CENTER);
@@ -117,7 +117,11 @@ public class AdventurePanel extends JPanel {
         int width=Math.min(view.width-85,(int)Math.round(430*scale)); //button width
         int height=(int)Math.round(46*scale); //button height
         for(Component c:panel.getComponents()) {
-            if(c instanceof JButton button) {
+            if(c instanceof ItemTile tile) {
+                Dimension d=new Dimension(Math.min(view.width-65,(int)Math.round(560*scale)),(int)Math.round(90*scale)); //larger item card
+                tile.setPreferredSize(d);
+                tile.setMaximumSize(d);
+            } else if(c instanceof JButton button) {
                 Dimension d=new Dimension(width,height); //one consistent button size
                 button.setPreferredSize(d);
                 button.setMaximumSize(d);
@@ -156,7 +160,18 @@ public class AdventurePanel extends JPanel {
         });
         addButton(panel,"Main Menu",exit);
     }
-    /** shows purchases using existing shop rules
+    /** adds an illustrated item purchase/equip button
+     * @param panel target menu
+     * @param item displayed gear
+     * @param actionLabel click action text
+     * @param action button callback
+     */
+    private void itemButton(JPanel panel,Equipment item,String actionLabel,Runnable action) {
+        ItemTile tile=new ItemTile(item,actionLabel,action); //rarity-colored item tile
+        panel.add(Box.createVerticalStrut(12));
+        panel.add(tile);
+    }
+    /** shows persistent shop stock with rarity icons and effects
      * @param panel target column
      */
     private void showShop(JPanel panel) {
@@ -168,11 +183,12 @@ public class AdventurePanel extends JPanel {
             SoundManager.effect(result.startsWith("Spent ")?"PurchaseItem":"CantDoSomething");
             refresh(result);
         });
-        Equipment[] stock=game.getShopItems(); //available gear
+        Equipment[] stock=game.getShopItems(); //remaining persistent stock
+        if(stock.length==0) panel.add(label("All equipment sold out.",17));
         for(int i=0;i<stock.length;i++) {
-            int index=i; //fixed selection for callback
-            Equipment item=stock[i]; //displayed item
-            addButton(panel,item+" - "+item.getPrice()+" gold",()->{
+            int index=i; //stock index
+            Equipment item=stock[i]; //item to display
+            itemButton(panel,item,"Buy - "+item.getPrice()+" gold",()->{
                 String result=game.buyGear(index); //backend purchase
                 SoundManager.effect(result.startsWith("Purchased ")?"PurchaseItem":"CantDoSomething");
                 refresh(result);
@@ -183,34 +199,34 @@ public class AdventurePanel extends JPanel {
             refresh(game.leaveShop());
         });
     }
-    /** shows inventory and clickable equipment actions
+    /** shows equipped slots and illustrated bag items
      * @param panel target column
      */
     private void showInventory(JPanel panel) {
         panel.add(label("Inventory / Equipment",27));
         panel.add(Box.createVerticalStrut(12));
-        JTextArea summary=new JTextArea(game.getInventory().describe()); //equipment summary
-        summary.setEditable(false);
-        summary.setFont(new Font("Monospaced",Font.PLAIN,14));
-        summary.setBackground(new Color(35,41,57));
-        summary.setForeground(Color.WHITE);
-        summary.setMaximumSize(new Dimension(700,240));
-        panel.add(summary);
-        List<Equipment> bag=game.getInventory().getItems(); //unequipped gear
-        for(int i=0;i<bag.size();i++) {
-            int index=i; //slot for equip click
-            addButton(panel,"Equip: "+bag.get(i).getName(),()->{
-                String result=game.equipItem(index); //backend equip action
-                SoundManager.effect(result.startsWith("Equipped ")?"EquipOn":"CantDoSomething");
+        panel.add(label("Equipped Gear",19));
+        Equipment.Slot[] slots=Equipment.Slot.values(); //wear slots
+        for(int i=0;i<slots.length;i++) {
+            int index=i; //unequip target
+            Equipment worn=game.getInventory().getEquipped(slots[i]); //worn item
+            if(worn==null) addButton(panel,slots[i]+" - Empty",()->refresh("That slot is empty."));
+            else itemButton(panel,worn,"Unequip",()->{
+                String result=game.unequipItem(index); //backend unequip
+                SoundManager.effect(result.startsWith("Unequipped ")?"EquipOff":"CantDoSomething");
                 refresh(result);
             });
         }
-        Equipment.Slot[] slots=Equipment.Slot.values(); //all wearable positions
-        for(int i=0;i<slots.length;i++) {
-            int index=i; //slot for unequip click
-            addButton(panel,"Unequip "+slots[i],()->{
-                String result=game.unequipItem(index); //backend unequip action
-                SoundManager.effect(result.startsWith("Unequipped ")?"EquipOff":"CantDoSomething");
+        panel.add(Box.createVerticalStrut(18));
+        panel.add(label("Carried Gear",19));
+        List<Equipment> bag=game.getInventory().getItems(); //unequipped items
+        if(bag.isEmpty()) panel.add(label("Bag is empty",15));
+        for(int i=0;i<bag.size();i++) {
+            int index=i; //bag position
+            Equipment item=bag.get(i); //carried gear
+            itemButton(panel,item,"Equip",()->{
+                String result=game.equipItem(index); //backend equip
+                SoundManager.effect(result.startsWith("Equipped ")?"EquipOn":"CantDoSomething");
                 refresh(result);
             });
         }
@@ -230,6 +246,7 @@ public class AdventurePanel extends JPanel {
         addButton(panel,"Main Menu",exit);
     }
 }
+
 
 
 
