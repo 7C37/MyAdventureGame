@@ -21,12 +21,12 @@ public class AdventurePanel extends JPanel {
     /** starts gui for selected hero
      * @param game existing adventure run
      * @param exit returns to main menu
-     * @param testingCards enables test-only actions
+     * @param testingCards whether to show test controls
      */
     public AdventurePanel(AdventureGame game,Runnable exit,boolean testingCards) {
         this.game=game;
         this.exit=exit;
-        battlePanel=new CombatPanel(testingCards); //passes testing setting
+        battlePanel=new CombatPanel(testingCards); //uses options setting
         setLayout(new BorderLayout(12,12));
         setBackground(new Color(23,27,39));
         setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
@@ -164,5 +164,7 @@ public class AdventurePanel extends JPanel {
         addButton(panel,"Main Menu",exit);
     }
 }
+
+
 
 

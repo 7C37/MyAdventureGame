@@ -1,3 +1,4 @@
+
 package adventure.gui;
 import adventure.characters.*;
 import adventure.combat.*;
@@ -26,13 +27,13 @@ public class CombatPanel extends JPanel {
     private JButton endButton; //manual turn end
     /** animation lock */
     private boolean animating; //blocks double clicks
-    /** testing option */
+    /** show optional testing cards */
     private final boolean testingCards; //selected in options
-    /** testing controls */
-    private JButton killButton,dieButton; //optional cards
+    /** optional debug buttons */
+    private JButton killButton,dieButton; //testing only
 
     /** configures combat window
-     * @param testingCards show instant win/loss controls
+     * @param testingCards whether to show test controls
      */
     public CombatPanel(boolean testingCards) {
         this.testingCards=testingCards;
@@ -65,7 +66,7 @@ public class CombatPanel extends JPanel {
         value.setStringPainted(true);
         return value;
     }
-    /** updates progress bar data
+    /** sets resource bar data
      * @param value bar to update
      * @param amount current value
      * @param maximum stat cap
@@ -76,16 +77,16 @@ public class CombatPanel extends JPanel {
         value.setValue(Math.max(0,Math.min(amount,maximum)));
         value.setString(name+": "+amount+"/"+maximum);
     }
-    /** creates player or enemy column
-     * @param player true for player
-     * @return fighter panel
+    /** creates combatant column
+     * @param player whether this is our hero
+     * @return filled fighter panel
      */
     private JPanel fighter(boolean player) {
-        JPanel panel=new JPanel(); //fighter column
+        JPanel panel=new JPanel(); //character column
         panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
-        panel.setOpaque(false); //shows zone background behind fighter
+        panel.setOpaque(false); //lets zone art show behind fighters
         panel.setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
-        JLabel name=new JLabel(player?battle.getPlayer().getName():battle.getEnemy().getName()); //fighter name
+        JLabel name=new JLabel(player?battle.getPlayer().getName():battle.getEnemy().getName()); //fighter title
         name.setFont(new Font("SansSerif",Font.BOLD,24));
         name.setForeground(Color.WHITE);
         panel.add(name);
@@ -99,7 +100,7 @@ public class CombatPanel extends JPanel {
             panel.add(ap);
             panel.add(Box.createVerticalStrut(10));
             panel.add(resource);
-            blockText=new JLabel(); //temporary shield
+            blockText=new JLabel(); //hero block
             blockText.setForeground(Color.WHITE);
             panel.add(Box.createVerticalStrut(10));
             panel.add(blockText);
@@ -112,7 +113,7 @@ public class CombatPanel extends JPanel {
             panel.add(intentText);
         }
         panel.add(Box.createVerticalGlue());
-        SpritePanel art=player?makeHeroSprite():makeEnemySprite(); //animated sprite
+        SpritePanel art=player?makeHeroSprite():makeEnemySprite(); //idle + action strips
         if(player) heroArt=art;
         else enemyArt=art;
         art.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -124,7 +125,7 @@ public class CombatPanel extends JPanel {
      * @return animated hero
      */
     private SpritePanel makeHeroSprite() {
-        String base="assets/images/characters/"; //character art folder
+        String base="assets/images/characters/"; //local art folder
         return switch(battle.getPlayer().getName()) {
             case "Warrior" -> {
                 SpritePanel sprite=new SpritePanel(base+"WarriorIdle.png",100,64,3);
@@ -152,18 +153,13 @@ public class CombatPanel extends JPanel {
             }
         };
     }
-    /** loads temporary bat animations
-     * @return animated enemy
+    /** loads enemy animation from its actual name
+     * @return animated monster or boss
      */
     private SpritePanel makeEnemySprite() {
-        String base="assets/images/enemies/"; //enemy art folder
-        SpritePanel sprite=new SpritePanel(base+"EnemyIdle.png",16,16,11);
-        sprite.register("attack",base+"EnemyAttack.png",16,16,false);
-        sprite.register("hurt",base+"EnemyHurt.png",16,16,false);
-        sprite.register("death",base+"EnemyDeath.png",16,16,false);
-        return sprite;
+        return EnemySprites.create(battle.getEnemy().getName());
     }
-    /** builds combat interface once per fight */
+    /** builds screen without rebuilding sprites after actions */
     private void buildScreen() {
         removeAll();
         JLabel heading=new JLabel(zone+"  |  COMBAT",SwingConstants.CENTER); //stage caption
@@ -175,17 +171,17 @@ public class CombatPanel extends JPanel {
         fighters.add(fighter(true));
         fighters.add(fighter(false));
         add(fighters,BorderLayout.CENTER);
-        JPanel footer=new JPanel(new BorderLayout(6,10)); //cards and actions
+        JPanel footer=new JPanel(new BorderLayout(6,10)); //cards + actions
         footer.setBackground(getBackground());
-        Ability[] abilities=battle.getPlayer().getAbilities(); //class moves
-        JPanel buttons=new JPanel(new GridLayout(0,testingCards?4:3,10,10)); //flexible card grid
+        Ability[] abilities=battle.getPlayer().getAbilities(); //available moves
+        JPanel buttons=new JPanel(new GridLayout(0,testingCards?4:3,10,10)); //abilities, test cards, end turn
         buttons.setBackground(getBackground());
         skills=new JButton[abilities.length];
         for(int i=0;i<abilities.length;i++) {
-            int index=i; //selected move index
-            Ability ability=abilities[i]; //move data
-            String caption="<html><center><b>"+ability.name()+"</b><br>"+ability.apCost()+" AP | "+ability.resourceCost()+" "+battle.getPlayer().getResourceName()+"</center></html>"; //card caption
-            JButton button=new JButton(caption); //ability card
+            int index=i; //click target
+            Ability ability=abilities[i]; //selected card
+            String caption="<html><center><b>"+ability.name()+"</b><br>"+ability.apCost()+" AP | "+ability.resourceCost()+" "+battle.getPlayer().getResourceName()+"</center></html>"; //card text
+            JButton button=new JButton(caption); //skill card
             button.setFont(new Font("SansSerif",Font.PLAIN,14));
             button.setBackground(new Color(67,71,94));
             button.setForeground(Color.WHITE);
@@ -195,23 +191,23 @@ public class CombatPanel extends JPanel {
             buttons.add(button);
         }
         if(testingCards) {
-            killButton=new JButton("KILL (TEST)"); //instant enemy defeat
-            dieButton=new JButton("DIE (TEST)"); //instant player defeat
+            killButton=new JButton("KILL (TEST)"); //force enemy defeat
+            dieButton=new JButton("DIE (TEST)"); //force player defeat
             killButton.addActionListener(e->testFinish(true));
             dieButton.addActionListener(e->testFinish(false));
             buttons.add(killButton);
             buttons.add(dieButton);
         }
-        endButton=new JButton("END TURN"); //manual turn control
+        endButton=new JButton("END TURN"); //manual turn end
         endButton.addActionListener(e->endTurn());
         buttons.add(endButton);
         footer.add(buttons,BorderLayout.CENTER);
-        JPanel info=new JPanel(new BorderLayout()); //feedback and exit
+        JPanel info=new JPanel(new BorderLayout()); //message + menu
         info.setBackground(getBackground());
-        output=new JLabel(); //combat message
+        output=new JLabel(); //combat log
         output.setForeground(Color.WHITE);
         info.add(output,BorderLayout.CENTER);
-        JButton quit=new JButton("Main Menu"); //return navigation
+        JButton quit=new JButton("Main Menu"); //exit game
         quit.addActionListener(e->exit.run());
         info.add(quit,BorderLayout.EAST);
         footer.add(info,BorderLayout.SOUTH);
@@ -219,12 +215,12 @@ public class CombatPanel extends JPanel {
         revalidate();
         repaint();
     }
-    /** refreshes stats without restarting animations
-     * @param message latest combat result
+    /** refreshes labels without restarting animations
+     * @param message action result
      */
     private void updateStats(String message) {
-        GameCharacter hero=battle.getPlayer(); //active player
-        Enemy enemy=battle.getEnemy(); //active enemy
+        GameCharacter hero=battle.getPlayer(); //player data
+        Enemy enemy=battle.getEnemy(); //enemy data
         setBar(hp,hero.getHealth(),hero.getMaxHealth(),"HP");
         setBar(ap,hero.getAP(),hero.getMaxAP(),"AP");
         setBar(resource,hero.getResource(),hero.getMaxResource(),hero.getResourceName());
@@ -239,31 +235,29 @@ public class CombatPanel extends JPanel {
             dieButton.setEnabled(!animating&&!battle.isOver());
         }
     }
-    /** uses a skill and plays its animation
-     * @param index chosen ability index
+    /** applies skill once, then plays its result
+     * @param index skill index
      */
     private void useAbility(int index) {
         if(animating||battle.isOver()) return;
         Ability ability=battle.getPlayer().getAbilities()[index]; //chosen move
-        int beforeAP=battle.getPlayer().getAP(); //detect failed move
+        int beforeAP=battle.getPlayer().getAP(); //detect invalid move
         int beforeEnemyHP=battle.getEnemy().getHealth(); //detect damage
-        String result=battle.playAbility(index); //backend action
+        String result=battle.playAbility(index); //phase 1 mechanics
         if(battle.getPlayer().getAP()==beforeAP) {
-            updateStats(result); //invalid move
+            updateStats(result); //invalid skill: no animation
             return;
         }
         animating=true;
         updateStats(result);
-        String action=ability.damage()>0?"attack":"defend"; //temporary animation mapping
+        String action=ability.damage()>0?"attack":"defend"; //temporary skill animation mapping
         heroArt.playOnce(action,()->{
-            if(battle.getEnemy().getHealth()<=0)
-                enemyArt.playOnce("death",()->finishAction(result));
-            else if(battle.getEnemy().getHealth()<beforeEnemyHP)
-                enemyArt.playOnce("hurt",()->finishAction(result));
+            if(battle.getEnemy().getHealth()<=0) enemyArt.playOnce("death",()->finishAction(result));
+            else if(battle.getEnemy().getHealth()<beforeEnemyHP) enemyArt.playOnce("hurt",()->finishAction(result));
             else finishAction(result);
         });
     }
-    /** ends turn and animates enemy response */
+    /** ends one turn and animates enemy response */
     private void endTurn() {
         if(animating||battle.isOver()) return;
         int beforeHP=battle.getPlayer().getHealth(); //health before turn
@@ -278,26 +272,24 @@ public class CombatPanel extends JPanel {
             return;
         }
         enemyArt.playOnce("attack",()->{
-            if(!battle.getPlayer().isAlive())
-                heroArt.playOnce("death",()->finishAction(result));
-            else if(battle.getPlayer().getHealth()<beforeHP)
-                heroArt.playOnce("hurt",()->finishAction(result));
+            if(!battle.getPlayer().isAlive()) heroArt.playOnce("death",()->finishAction(result));
+            else if(battle.getPlayer().getHealth()<beforeHP) heroArt.playOnce("hurt",()->finishAction(result));
             else finishAction(result);
         });
     }
-    /** forces victory or defeat for testing
-     * @param killEnemy true for win, false for loss
+    /** triggers a testing result and plays the death animation
+     * @param killEnemy true to win, false to lose
      */
     private void testFinish(boolean killEnemy) {
         if(!testingCards||animating||battle.isOver()) return;
-        String result=battle.debugFinish(killEnemy); //backend testing action
+        String result=battle.debugFinish(killEnemy); //backend updates death state
         animating=true;
         updateStats(result);
-        SpritePanel target=killEnemy?enemyArt:heroArt; //defeated character
+        SpritePanel target=killEnemy?enemyArt:heroArt; //defeated sprite
         target.playOnce("death",()->finishAction(result));
     }
     /** resumes input or resolves completed battle
-     * @param result latest message
+     * @param result last backend message
      */
     private void finishAction(String result) {
         animating=false;
