@@ -76,6 +76,7 @@ public class AdventurePanel extends JPanel {
      * @param message latest result or error
      */
     private void refresh(String message) {
+        SoundManager.playMusic(game.getCombat()==null?"exploration":"battle"); //switch at battle boundaries
         removeAll();
         if(game.getCombat()!=null) {
             battlePanel.start(game.getCombat(),game.getStage().getName(),()->refresh(game.resolveBattle()),exit);
@@ -86,17 +87,15 @@ public class AdventurePanel extends JPanel {
             else if(game.isShopping()) showShop(panel);
             else if(inventoryOpen) showInventory(panel);
             else showMap(panel);
-            JPanel holder=new JPanel(new GridBagLayout()); //centers menu
+            JPanel holder=new JPanel(new GridBagLayout()); //centers menu in available area
             holder.setBackground(getBackground());
             holder.add(panel);
-            JScrollPane scroll=new JScrollPane(holder); //supports long inventory
+            JScrollPane scroll=new JScrollPane(holder); //scrolls if inventory is long
             scroll.setBorder(null);
             scroll.getViewport().setBackground(getBackground());
             scroll.getViewport().addComponentListener(new ComponentAdapter() {
-                /** resizes the menu with the viewport */
-                @Override public void componentResized(ComponentEvent e) {
-                    resizeColumn(panel,scroll);
-                }
+                /** resizes menu controls when viewport changes */
+                @Override public void componentResized(ComponentEvent e) { resizeColumn(panel,scroll); }
             });
             add(scroll,BorderLayout.CENTER);
             SwingUtilities.invokeLater(()->resizeColumn(panel,scroll));
@@ -107,24 +106,24 @@ public class AdventurePanel extends JPanel {
         revalidate();
         repaint();
     }
-    /** scales menus without changing gameplay state
+    /** adjusts exploration, shop, and inventory controls to window size
      * @param panel currently displayed menu
      * @param scroll container holding the menu
      */
     private void resizeColumn(JPanel panel,JScrollPane scroll) {
-        Dimension view=scroll.getViewport().getExtentSize(); //usable space
+        Dimension view=scroll.getViewport().getExtentSize(); //available screen space
         if(view.width<100||view.height<100) return;
         double scale=Math.max(1,Math.min(1.6,Math.min(view.width/1100.0,view.height/700.0))); //menu scale
         int width=Math.min(view.width-85,(int)Math.round(430*scale)); //button width
         int height=(int)Math.round(46*scale); //button height
         for(Component c:panel.getComponents()) {
             if(c instanceof JButton button) {
-                Dimension d=new Dimension(width,height); //shared dimensions
+                Dimension d=new Dimension(width,height); //one consistent button size
                 button.setPreferredSize(d);
                 button.setMaximumSize(d);
                 button.setFont(new Font("SansSerif",Font.PLAIN,(int)Math.round(16*scale)));
             } else if(c instanceof JLabel label) {
-                int base=(int)label.getClientProperty("baseSize"); //original font
+                int base=(int)label.getClientProperty("baseSize"); //original label size
                 label.setFont(label.getFont().deriveFont((float)(base*scale)));
             } else if(c instanceof JTextArea area) {
                 area.setFont(new Font("Monospaced",Font.PLAIN,(int)Math.round(14*scale)));
@@ -145,9 +144,13 @@ public class AdventurePanel extends JPanel {
         NodeType[] choices=game.getOptions(); //valid nodes
         for(int i=0;i<choices.length;i++) {
             int selected=i+1; //one-based option
-            addButton(panel,choices[i].getLabel(),()->refresh(game.chooseNode(selected)));
+            addButton(panel,choices[i].getLabel(),()->{
+                SoundManager.effect("ZoneMovement");
+                refresh(game.chooseNode(selected));
+            });
         }
         addButton(panel,"Inventory / Equipment",()->{
+            SoundManager.effect("ClickSound");
             inventoryOpen=true;
             refresh("Manage your equipment.");
         });
@@ -160,14 +163,25 @@ public class AdventurePanel extends JPanel {
         panel.add(label("Shop  |  Gold: "+game.getGold(),27));
         panel.add(Box.createVerticalStrut(10));
         panel.add(label("HP: "+game.getPlayer().getHealth()+"/"+game.getPlayer().getMaxHealth(),17));
-        addButton(panel,"Healing Supplies (+25 HP) - 15 gold",()->refresh(game.buySupplies()));
+        addButton(panel,"Healing Supplies (+25 HP) - 15 gold",()->{
+            String result=game.buySupplies(); //backend purchase
+            SoundManager.effect(result.startsWith("Spent ")?"PurchaseItem":"CantDoSomething");
+            refresh(result);
+        });
         Equipment[] stock=game.getShopItems(); //available gear
         for(int i=0;i<stock.length;i++) {
             int index=i; //fixed selection for callback
             Equipment item=stock[i]; //displayed item
-            addButton(panel,item+" - "+item.getPrice()+" gold",()->refresh(game.buyGear(index)));
+            addButton(panel,item+" - "+item.getPrice()+" gold",()->{
+                String result=game.buyGear(index); //backend purchase
+                SoundManager.effect(result.startsWith("Purchased ")?"PurchaseItem":"CantDoSomething");
+                refresh(result);
+            });
         }
-        addButton(panel,"Leave Shop",()->refresh(game.leaveShop()));
+        addButton(panel,"Leave Shop",()->{
+            SoundManager.effect("ZoneMovement");
+            refresh(game.leaveShop());
+        });
     }
     /** shows inventory and clickable equipment actions
      * @param panel target column
@@ -185,14 +199,23 @@ public class AdventurePanel extends JPanel {
         List<Equipment> bag=game.getInventory().getItems(); //unequipped gear
         for(int i=0;i<bag.size();i++) {
             int index=i; //slot for equip click
-            addButton(panel,"Equip: "+bag.get(i).getName(),()->refresh(game.equipItem(index)));
+            addButton(panel,"Equip: "+bag.get(i).getName(),()->{
+                String result=game.equipItem(index); //backend equip action
+                SoundManager.effect(result.startsWith("Equipped ")?"EquipOn":"CantDoSomething");
+                refresh(result);
+            });
         }
-        Equipment.Slot[] slots=Equipment.Slot.values(); //wearable slots
+        Equipment.Slot[] slots=Equipment.Slot.values(); //all wearable positions
         for(int i=0;i<slots.length;i++) {
             int index=i; //slot for unequip click
-            addButton(panel,"Unequip "+slots[i],()->refresh(game.unequipItem(index)));
+            addButton(panel,"Unequip "+slots[i],()->{
+                String result=game.unequipItem(index); //backend unequip action
+                SoundManager.effect(result.startsWith("Unequipped ")?"EquipOff":"CantDoSomething");
+                refresh(result);
+            });
         }
         addButton(panel,"Back to Map",()->{
+            SoundManager.effect("ClickSound");
             inventoryOpen=false;
             refresh("Returned to map.");
         });
@@ -207,6 +230,7 @@ public class AdventurePanel extends JPanel {
         addButton(panel,"Main Menu",exit);
     }
 }
+
 
 
 

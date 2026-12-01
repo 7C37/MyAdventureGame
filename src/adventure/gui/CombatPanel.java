@@ -46,10 +46,8 @@ public class CombatPanel extends JPanel {
         setBackground(new Color(23,27,39));
         setBorder(BorderFactory.createEmptyBorder(12,18,12,18));
         addComponentListener(new ComponentAdapter() {
-            /** scales controls with the window */
-            @Override public void componentResized(ComponentEvent e) {
-                resizeUi();
-            }
+            /** scales controls with window size */
+            @Override public void componentResized(ComponentEvent e) { resizeUi(); }
         });
     }
     /** starts new fight with existing backend
@@ -135,8 +133,8 @@ public class CombatPanel extends JPanel {
         SpritePanel art=player?makeHeroSprite():makeEnemySprite(); //animated fighter
         if(player) heroArt=art;
         else enemyArt=art;
-        panel.add(new AnchorHud(stats,art),BorderLayout.NORTH); //center above fighter
-        panel.add(art,BorderLayout.CENTER); //remaining height for sprite
+        panel.add(new AnchorHud(stats,art),BorderLayout.NORTH); //center above sprite
+        panel.add(art,BorderLayout.CENTER); //remaining height is sprite space
         return panel;
     }
     /** aligns a fixed-width hud over its sprite */
@@ -157,13 +155,13 @@ public class CombatPanel extends JPanel {
             setOpaque(false);
             add(stats);
         }
-        /** reserves height for the status bars
+        /** reserves height for status bars
          * @return hud dimensions
          */
         @Override public Dimension getPreferredSize() {
             return new Dimension(0,stats.getPreferredSize().height);
         }
-        /** centers hud over the sprite's position */
+        /** centers hud over sprite position */
         @Override public void doLayout() {
             int width=Math.min(getWidth(),stats.getPreferredSize().width); //fixed bar width
             int height=stats.getPreferredSize().height; //hud height
@@ -211,7 +209,7 @@ public class CombatPanel extends JPanel {
     private SpritePanel makeEnemySprite() {
         return EnemySprites.create(battle.getEnemy().getName());
     }
-    /** centers cards and scales them with the window */
+    /** centers cards and scales them with window size */
     private static class CardRow extends JPanel {
         /** size multiplier */
         private double scale=1; //relative to default
@@ -281,9 +279,7 @@ public class CombatPanel extends JPanel {
         fighters.add(fighter(false));
         fighters.addComponentListener(new ComponentAdapter() {
             /** resizes both sprites together */
-            @Override public void componentResized(ComponentEvent e) {
-                resizeSprites();
-            }
+            @Override public void componentResized(ComponentEvent e) { resizeSprites(); }
         });
         add(fighters,BorderLayout.CENTER);
         JPanel footer=new JPanel(new BorderLayout(6,8)); //cards and feedback
@@ -313,7 +309,7 @@ public class CombatPanel extends JPanel {
         output.setForeground(Color.WHITE);
         info.add(output,BorderLayout.CENTER);
         quit=new JButton("Main Menu"); //exit game
-        quit.addActionListener(e->exit.run());
+        quit.addActionListener(e->{ SoundManager.effect("ClickSound"); exit.run(); });
         info.add(quit,BorderLayout.EAST);
         footer.add(info,BorderLayout.SOUTH);
         add(footer,BorderLayout.SOUTH);
@@ -355,40 +351,58 @@ public class CombatPanel extends JPanel {
         int beforeEnemyHP=battle.getEnemy().getHealth(); //detect damage
         String result=battle.playAbility(index); //backend combat
         if(battle.getPlayer().getAP()==beforeAP) {
+            SoundManager.effect("CantDoSomething"); //rejected ability
             updateStats(result);
             return;
         }
         animating=true;
+        SoundManager.effect(abilitySound(ability)); //selected skill effect
         updateStats(result);
         String action=ability.damage()>0?"attack":"defend"; //temporary animation mapping
         heroArt.playOnce(action,()->{
-            if(battle.getEnemy().getHealth()<=0)
+            if(battle.getEnemy().getHealth()<=0) {
+                SoundManager.effect("EnemyDefeat");
                 enemyArt.playOnce("death",()->finishAction(result));
-            else if(battle.getEnemy().getHealth()<beforeEnemyHP)
+            } else if(battle.getEnemy().getHealth()<beforeEnemyHP) {
+                SoundManager.effect("gotHit");
                 enemyArt.playOnce("hurt",()->finishAction(result));
-            else finishAction(result);
+            } else finishAction(result);
         });
+    }
+    /** selects effect matching backend ability
+     * @param ability chosen skill
+     * @return sound name without extension
+     */
+    private String abilitySound(Ability ability) {
+        return switch(ability.name()) {
+            case "Fireball" -> "Fireball";
+            case "Black Hole" -> "Blackhole";
+            case "Heal" -> "Heal";
+            default -> ability.damage()>0?"Melee":"Block";
+        };
     }
     /** ends turn and animates enemy action */
     private void endTurn() {
         if(animating||battle.isOver()) return;
         int beforeHP=battle.getPlayer().getHealth(); //health before turn
-        int beforeBlock=battle.getBlock(); //block before turn
-        String intent=battle.getEnemy().getIntent(); //enemy intent
+        boolean attacked=battle.getEnemy().willAttack(); //backend intent before acting
         String result=battle.endTurn(); //backend turn logic
         animating=true;
         updateStats(result);
-        boolean attacked=intent.toLowerCase().contains("attack")||battle.getPlayer().getHealth()<beforeHP||battle.getBlock()<beforeBlock;
         if(!attacked) {
+            SoundManager.effect("Block");
             finishAction(result);
             return;
         }
+        SoundManager.effect("EnemyHitYou"); //enemy strike
         enemyArt.playOnce("attack",()->{
-            if(!battle.getPlayer().isAlive())
+            if(!battle.getPlayer().isAlive()) {
+                SoundManager.effect("PlayerDeath");
                 heroArt.playOnce("death",()->finishAction(result));
-            else if(battle.getPlayer().getHealth()<beforeHP)
+            } else if(battle.getPlayer().getHealth()<beforeHP) {
+                SoundManager.effect("gotHit");
                 heroArt.playOnce("hurt",()->finishAction(result));
-            else finishAction(result);
+            } else finishAction(result);
         });
     }
     /** forces test victory or defeat
@@ -399,6 +413,7 @@ public class CombatPanel extends JPanel {
         String result=battle.debugFinish(killEnemy); //backend testing action
         animating=true;
         updateStats(result);
+        SoundManager.effect(killEnemy?"EnemyDefeat":"PlayerDeath"); //testing outcome sound
         SpritePanel target=killEnemy?enemyArt:heroArt; //defeated fighter
         target.playOnce("death",()->finishAction(result));
     }
@@ -411,4 +426,5 @@ public class CombatPanel extends JPanel {
         else updateStats(result);
     }
 }
+
 

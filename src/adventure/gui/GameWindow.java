@@ -4,6 +4,8 @@ import adventure.game.AdventureGame;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -36,6 +38,11 @@ public class GameWindow extends JFrame {
         pages.add(runPanel,"run");
         setContentPane(pages);
         cards.show(pages,"menu");
+        addWindowListener(new WindowAdapter() {
+            /** starts audio and closes clips when exiting */
+            @Override public void windowOpened(WindowEvent e) { SoundManager.playMusic("exploration"); }
+            @Override public void windowClosed(WindowEvent e) { SoundManager.shutdown(); }
+        });
     }
     /** builds shared dark screen
      * @return screen panel
@@ -65,7 +72,7 @@ public class GameWindow extends JFrame {
         label.setFont(new Font("SansSerif",Font.BOLD,size));
         label.setForeground(Color.WHITE);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
-        label.putClientProperty("baseSize",size); //remember original size
+        label.putClientProperty("baseSize",size); //remember font size for resizing
         return label;
     }
     /** creates menu button
@@ -79,7 +86,8 @@ public class GameWindow extends JFrame {
         button.setFocusPainted(false);
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
         button.setMaximumSize(new Dimension(300,45));
-        button.addActionListener(e->action.run());
+        button.putClientProperty("baseSize",17); //remember button font size
+        button.addActionListener(e->{ SoundManager.effect("ClickSound"); action.run(); });
         return button;
     }
     /** adds gap to menu column
@@ -88,35 +96,33 @@ public class GameWindow extends JFrame {
     private void space(JPanel group) {
         group.add(Box.createVerticalStrut(18));
     }
-    /** scales menu controls with the window
+    /** scales menus at different window sizes
      * @param screen owning screen
      * @param group stacked controls
      */
     private void responsiveMenu(JPanel screen,JPanel group) {
         screen.addComponentListener(new ComponentAdapter() {
-            /** updates visible controls when resized */
-            @Override public void componentResized(ComponentEvent e) {
-                resizeMenu(screen,group);
-            }
+            /** updates menu when window is resized */
+            @Override public void componentResized(ComponentEvent e) { resizeMenu(screen,group); }
         });
     }
-    /** adjusts button, label, and menu dimensions
+    /** sizes menu controls
      * @param screen screen dimensions
      * @param group menu controls
      */
     private void resizeMenu(JPanel screen,JPanel group) {
         if(screen.getWidth()<100||screen.getHeight()<100) return;
         double scale=Math.max(1,Math.min(1.65,Math.min(screen.getWidth()/1100.0,screen.getHeight()/700.0))); //menu scale
-        int pad=(int)Math.round(24*scale),side=(int)Math.round(36*scale); //padding
-        int width=(int)Math.round(310*scale),height=(int)Math.round(45*scale); //buttons
+        int pad=(int)Math.round(24*scale),side=(int)Math.round(36*scale); //scaled padding
+        int width=(int)Math.round(310*scale),height=(int)Math.round(45*scale); //button sizes
         group.setBorder(BorderFactory.createEmptyBorder(pad,side,pad,side));
         for(Component c:group.getComponents()) {
             if(c instanceof JLabel label) {
-                int base=(int)label.getClientProperty("baseSize"); //original font
+                int base=(int)label.getClientProperty("baseSize"); //original font size
                 label.setFont(label.getFont().deriveFont((float)(base*scale)));
             } else if(c instanceof JButton button) {
-                button.setFont(new Font("SansSerif",Font.BOLD,(int)Math.round(17*scale)));
-                Dimension d=new Dimension(width,height); //control dimensions
+                button.setFont(button.getFont().deriveFont((float)(17*scale)));
+                Dimension d=new Dimension(width,height);
                 button.setPreferredSize(d);
                 button.setMaximumSize(d);
             } else if(c instanceof JCheckBox toggle) {
@@ -126,7 +132,7 @@ public class GameWindow extends JFrame {
         group.revalidate();
         group.repaint();
     }
-    /** builds main menu w/ background
+    /** builds main menu with background
      * @return main menu panel
      */
     private JPanel menuPanel() {
@@ -146,7 +152,7 @@ public class GameWindow extends JFrame {
         responsiveMenu(panel,group);
         return panel;
     }
-    /** builds testing options
+    /** builds testing and audio options
      * @return options screen
      */
     private JPanel optionsPanel() {
@@ -160,6 +166,20 @@ public class GameWindow extends JFrame {
         toggle.setAlignmentX(Component.CENTER_ALIGNMENT);
         toggle.addActionListener(e->testingCards=toggle.isSelected());
         group.add(toggle);
+        space(group);
+        JCheckBox music=new JCheckBox("Enable music",SoundManager.isMusicEnabled()); //music setting
+        music.setBackground(group.getBackground());
+        music.setForeground(Color.WHITE);
+        music.setAlignmentX(Component.CENTER_ALIGNMENT);
+        music.addActionListener(e->SoundManager.setMusicEnabled(music.isSelected()));
+        group.add(music);
+        space(group);
+        JCheckBox sounds=new JCheckBox("Enable sound effects",SoundManager.isEffectsEnabled()); //sfx setting
+        sounds.setBackground(group.getBackground());
+        sounds.setForeground(Color.WHITE);
+        sounds.setAlignmentX(Component.CENTER_ALIGNMENT);
+        sounds.addActionListener(e->SoundManager.setEffectsEnabled(sounds.isSelected()));
+        group.add(sounds);
         space(group);
         group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
@@ -185,6 +205,11 @@ public class GameWindow extends JFrame {
         responsiveMenu(panel,group);
         return panel;
     }
+    /** returns to main menu and restores exploration music */
+    private void returnToMenu() {
+        SoundManager.playMusic("exploration");
+        cards.show(pages,"menu");
+    }
     /** starts graphical run from selected hero
      * @param hero chosen character
      */
@@ -192,7 +217,7 @@ public class GameWindow extends JFrame {
         game=new AdventureGame(hero); //phase 1 backend
         runPanel.removeAll();
         runPanel.setLayout(new BorderLayout());
-        runPanel.add(new AdventurePanel(game,()->cards.show(pages,"menu"),testingCards),BorderLayout.CENTER);
+        runPanel.add(new AdventurePanel(game,this::returnToMenu,testingCards),BorderLayout.CENTER);
         runPanel.revalidate();
         runPanel.repaint();
         cards.show(pages,"run");
@@ -221,11 +246,12 @@ public class GameWindow extends JFrame {
             super.paintComponent(g);
             if(art==null) return;
             double scale=Math.max(getWidth()/(double)art.getWidth(),getHeight()/(double)art.getHeight()); //cover screen
-            int w=(int)(art.getWidth()*scale),h=(int)(art.getHeight()*scale); //scaled size
+            int w=(int)(art.getWidth()*scale),h=(int)(art.getHeight()*scale);
             g.drawImage(art,(getWidth()-w)/2,(getHeight()-h)/2,w,h,null);
         }
     }
 }
+
 
 
 
