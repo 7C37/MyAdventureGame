@@ -17,7 +17,13 @@ public class SpritePanel extends JComponent {
     /** frame timer */
     private final Timer timer; //swing animation clock
     /** display scale */
-    private final int zoom; //pixel size multiplier
+    private final int zoom; //base pixel scale
+    /** shared combat scale */
+    private double sceneScale=1.0; //same multiplier for both fighters
+    /** horizontal sprite position */
+    private double horizontalAnchor=0.5; //center by default
+    /** visible foot alignment */
+    private boolean alignVisibleBottom; //corrects transparent padding
     /** active animation */
     private Clip current; //visible frames
     /** active frame */
@@ -33,12 +39,33 @@ public class SpritePanel extends JComponent {
      */
     public SpritePanel(String path,int width,int height,int zoom) {
         this.zoom=zoom;
-        setPreferredSize(new Dimension(320,230));
-        setMaximumSize(new Dimension(320,230));
+        setPreferredSize(new Dimension(220,180));
         timer=new Timer(135,e->advance());
         register("idle",path,width,height,true);
         play("idle");
     }
+    /** applies shared combat scale
+     * @param scale arena multiplier
+     */
+    public void setSceneScale(double scale) {
+        if(scale<=0||Double.isNaN(scale)||Double.isInfinite(scale)) return;
+        sceneScale=scale;
+        repaint();
+    }
+    /** adjusts sprite position and foot alignment
+     * @param anchor horizontal position from 0 to 1
+     * @param groundVisible align visible feet to arena floor
+     */
+    public void setPlacement(double anchor,boolean groundVisible) {
+        horizontalAnchor=Math.max(0,Math.min(1,anchor));
+        alignVisibleBottom=groundVisible;
+        repaint();
+    }
+
+
+    /** gets horizontal sprite alignment for its matching hud */
+    public double getHorizontalAnchor() { return horizontalAnchor; }
+
     /** registers all frames in a sprite strip
      * @param name animation key
      * @param path sprite png
@@ -75,7 +102,7 @@ public class SpritePanel extends JComponent {
             System.err.println("Animation unavailable: "+path+" ("+e.getMessage()+")");
         }
     }
-    /** starts animation from its first frame
+    /** starts animation from first frame
      * @param name registered animation
      */
     public void play(String name) {
@@ -88,9 +115,9 @@ public class SpritePanel extends JComponent {
         if(isDisplayable()&&clip.frames().length>1) timer.start();
         repaint();
     }
-    /** plays one-time action then returns to idle
+    /** plays one action then returns to idle
      * @param name action animation
-     * @param after callback after last frame
+     * @param after completion callback
      */
     public void playOnce(String name,Runnable after) {
         Clip clip=clips.get(name); //requested action
@@ -109,7 +136,7 @@ public class SpritePanel extends JComponent {
             next.run();
         }
     }
-    /** moves to next animation frame */
+    /** advances animation clock */
     private void advance() {
         if(current==null) return;
         if(index+1<current.frames().length) index++;
@@ -122,20 +149,20 @@ public class SpritePanel extends JComponent {
         }
         repaint();
     }
-    /** resumes animation when shown */
+    /** resumes animation when displayed */
     @Override
     public void addNotify() {
         super.addNotify();
         if(current!=null&&current.frames().length>1&&(current.loop()||completion!=null))
             timer.start();
     }
-    /** stops unused timer when removed */
+    /** stops unused animation timer */
     @Override
     public void removeNotify() {
         timer.stop();
         super.removeNotify();
     }
-    /** draws centered pixel art without blurring
+    /** paints sprite at its assigned battle position
      * @param g drawing context
      */
     @Override
@@ -147,13 +174,28 @@ public class SpritePanel extends JComponent {
             return;
         }
         BufferedImage img=current.frames()[index]; //current frame
-        int w=img.getWidth()*zoom,h=img.getHeight()*zoom; //render size
+        double scale=zoom*sceneScale; //shared sprite scaling
+        int w=Math.max(1,(int)Math.round(img.getWidth()*scale)); //display width
+        int h=Math.max(1,(int)Math.round(img.getHeight()*scale)); //display height
+        int x=(int)Math.round(getWidth()*horizontalAnchor-w/2); //horizontal placement
+        int padding=0; //transparent rows below visible sprite
+        if(alignVisibleBottom) {
+            for(int row=img.getHeight()-1;row>=0;row--) {
+                boolean visible=false;
+                for(int col=0;col<img.getWidth();col++) {
+                    if((img.getRGB(col,row)>>>24)!=0) {
+                        visible=true;
+                        break;
+                    }
+                }
+                if(visible) break;
+                padding++;
+            }
+        }
+        int y=Math.max(0,getHeight()-h-6+(int)Math.round(padding*scale)); //visible feet near floor
         Graphics2D art=(Graphics2D)g.create(); //render settings
         art.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        art.drawImage(img,(getWidth()-w)/2,(getHeight()-h)/2,w,h,null);
+        art.drawImage(img,x,y,w,h,null);
         art.dispose();
     }
 }
-
-
-

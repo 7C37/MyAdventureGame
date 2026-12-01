@@ -2,6 +2,8 @@ package adventure.gui;
 import adventure.characters.*;
 import adventure.game.AdventureGame;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -26,7 +28,7 @@ public class GameWindow extends JFrame {
         super("My Adventure Game");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1100,700);
-        setMinimumSize(new Dimension(850,550));
+        setMinimumSize(new Dimension(900,650));
         setLocationRelativeTo(null);
         pages.add(menuPanel(),"menu");
         pages.add(optionsPanel(),"options");
@@ -63,6 +65,7 @@ public class GameWindow extends JFrame {
         label.setFont(new Font("SansSerif",Font.BOLD,size));
         label.setForeground(Color.WHITE);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        label.putClientProperty("baseSize",size); //remember original size
         return label;
     }
     /** creates menu button
@@ -85,6 +88,44 @@ public class GameWindow extends JFrame {
     private void space(JPanel group) {
         group.add(Box.createVerticalStrut(18));
     }
+    /** scales menu controls with the window
+     * @param screen owning screen
+     * @param group stacked controls
+     */
+    private void responsiveMenu(JPanel screen,JPanel group) {
+        screen.addComponentListener(new ComponentAdapter() {
+            /** updates visible controls when resized */
+            @Override public void componentResized(ComponentEvent e) {
+                resizeMenu(screen,group);
+            }
+        });
+    }
+    /** adjusts button, label, and menu dimensions
+     * @param screen screen dimensions
+     * @param group menu controls
+     */
+    private void resizeMenu(JPanel screen,JPanel group) {
+        if(screen.getWidth()<100||screen.getHeight()<100) return;
+        double scale=Math.max(1,Math.min(1.65,Math.min(screen.getWidth()/1100.0,screen.getHeight()/700.0))); //menu scale
+        int pad=(int)Math.round(24*scale),side=(int)Math.round(36*scale); //padding
+        int width=(int)Math.round(310*scale),height=(int)Math.round(45*scale); //buttons
+        group.setBorder(BorderFactory.createEmptyBorder(pad,side,pad,side));
+        for(Component c:group.getComponents()) {
+            if(c instanceof JLabel label) {
+                int base=(int)label.getClientProperty("baseSize"); //original font
+                label.setFont(label.getFont().deriveFont((float)(base*scale)));
+            } else if(c instanceof JButton button) {
+                button.setFont(new Font("SansSerif",Font.BOLD,(int)Math.round(17*scale)));
+                Dimension d=new Dimension(width,height); //control dimensions
+                button.setPreferredSize(d);
+                button.setMaximumSize(d);
+            } else if(c instanceof JCheckBox toggle) {
+                toggle.setFont(new Font("SansSerif",Font.PLAIN,(int)Math.round(17*scale)));
+            }
+        }
+        group.revalidate();
+        group.repaint();
+    }
     /** builds main menu w/ background
      * @return main menu panel
      */
@@ -102,6 +143,7 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("Exit",()->dispose()));
         panel.add(group);
+        responsiveMenu(panel,group);
         return panel;
     }
     /** builds testing options
@@ -121,6 +163,7 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
+        responsiveMenu(panel,group);
         return panel;
     }
     /** builds character selection
@@ -139,6 +182,7 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
+        responsiveMenu(panel,group);
         return panel;
     }
     /** starts graphical run from selected hero
@@ -182,5 +226,6 @@ public class GameWindow extends JFrame {
         }
     }
 }
+
 
 

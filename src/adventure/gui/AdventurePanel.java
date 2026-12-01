@@ -4,6 +4,8 @@ import adventure.game.AdventureGame;
 import adventure.items.Equipment;
 import adventure.world.NodeType;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.List;
 import javax.swing.*;
 
@@ -42,6 +44,7 @@ public class AdventurePanel extends JPanel {
         label.setFont(new Font("SansSerif",Font.BOLD,size));
         label.setForeground(Color.WHITE);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        label.putClientProperty("baseSize",size); //original title size
         return label;
     }
     /** creates stack for menu buttons
@@ -62,7 +65,8 @@ public class AdventurePanel extends JPanel {
     private void addButton(JPanel panel,String text,Runnable action) {
         JButton button=new JButton(text); //menu action
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
-        button.setMaximumSize(new Dimension(560,45));
+        button.setPreferredSize(new Dimension(430,46));
+        button.setMaximumSize(new Dimension(430,46));
         button.setFont(new Font("SansSerif",Font.PLAIN,16));
         button.addActionListener(e->action.run());
         panel.add(Box.createVerticalStrut(12));
@@ -82,14 +86,53 @@ public class AdventurePanel extends JPanel {
             else if(game.isShopping()) showShop(panel);
             else if(inventoryOpen) showInventory(panel);
             else showMap(panel);
-            JScrollPane scroll=new JScrollPane(panel); //supports long inventory
+            JPanel holder=new JPanel(new GridBagLayout()); //centers menu
+            holder.setBackground(getBackground());
+            holder.add(panel);
+            JScrollPane scroll=new JScrollPane(holder); //supports long inventory
             scroll.setBorder(null);
+            scroll.getViewport().setBackground(getBackground());
+            scroll.getViewport().addComponentListener(new ComponentAdapter() {
+                /** resizes the menu with the viewport */
+                @Override public void componentResized(ComponentEvent e) {
+                    resizeColumn(panel,scroll);
+                }
+            });
             add(scroll,BorderLayout.CENTER);
+            SwingUtilities.invokeLater(()->resizeColumn(panel,scroll));
             JLabel status=label(message,15); //operation feedback
+            status.setHorizontalAlignment(SwingConstants.CENTER);
             add(status,BorderLayout.SOUTH);
         }
         revalidate();
         repaint();
+    }
+    /** scales menus without changing gameplay state
+     * @param panel currently displayed menu
+     * @param scroll container holding the menu
+     */
+    private void resizeColumn(JPanel panel,JScrollPane scroll) {
+        Dimension view=scroll.getViewport().getExtentSize(); //usable space
+        if(view.width<100||view.height<100) return;
+        double scale=Math.max(1,Math.min(1.6,Math.min(view.width/1100.0,view.height/700.0))); //menu scale
+        int width=Math.min(view.width-85,(int)Math.round(430*scale)); //button width
+        int height=(int)Math.round(46*scale); //button height
+        for(Component c:panel.getComponents()) {
+            if(c instanceof JButton button) {
+                Dimension d=new Dimension(width,height); //shared dimensions
+                button.setPreferredSize(d);
+                button.setMaximumSize(d);
+                button.setFont(new Font("SansSerif",Font.PLAIN,(int)Math.round(16*scale)));
+            } else if(c instanceof JLabel label) {
+                int base=(int)label.getClientProperty("baseSize"); //original font
+                label.setFont(label.getFont().deriveFont((float)(base*scale)));
+            } else if(c instanceof JTextArea area) {
+                area.setFont(new Font("Monospaced",Font.PLAIN,(int)Math.round(14*scale)));
+                area.setMaximumSize(new Dimension(Math.max(200,width),240));
+            }
+        }
+        panel.revalidate();
+        panel.repaint();
     }
     /** shows paths and run information
      * @param panel target column
@@ -144,7 +187,7 @@ public class AdventurePanel extends JPanel {
             int index=i; //slot for equip click
             addButton(panel,"Equip: "+bag.get(i).getName(),()->refresh(game.equipItem(index)));
         }
-        Equipment.Slot[] slots=Equipment.Slot.values(); //all wearable positions
+        Equipment.Slot[] slots=Equipment.Slot.values(); //wearable slots
         for(int i=0;i<slots.length;i++) {
             int index=i; //slot for unequip click
             addButton(panel,"Unequip "+slots[i],()->refresh(game.unequipItem(index)));
