@@ -96,5 +96,8 @@ public class Enemy {
      */
     public int getMaxHealth() { return maxHealth; }
 
+    /** instantly defeats enemy for testing */
+    public void debugDefeat() { health=0; }
+
 }
 

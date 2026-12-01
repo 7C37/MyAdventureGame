@@ -14,17 +14,19 @@ public class AdventurePanel extends JPanel {
     /** main menu action */
     private final Runnable exit; //navigation callback
     /** reusable combat screen */
-    private final CombatPanel battlePanel=new CombatPanel(); //fight display
+    private final CombatPanel battlePanel; //fight display
     /** inventory screen flag */
     private boolean inventoryOpen; //true while viewing bag
 
-    /** starts GUI for selected hero
+    /** starts gui for selected hero
      * @param game existing adventure run
      * @param exit returns to main menu
+     * @param testingCards enables test-only actions
      */
-    public AdventurePanel(AdventureGame game,Runnable exit) {
+    public AdventurePanel(AdventureGame game,Runnable exit,boolean testingCards) {
         this.game=game;
         this.exit=exit;
+        battlePanel=new CombatPanel(testingCards); //passes testing setting
         setLayout(new BorderLayout(12,12));
         setBackground(new Color(23,27,39));
         setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
@@ -102,7 +104,10 @@ public class AdventurePanel extends JPanel {
             int selected=i+1; //one-based option
             addButton(panel,choices[i].getLabel(),()->refresh(game.chooseNode(selected)));
         }
-        addButton(panel,"Inventory / Equipment",()->{ inventoryOpen=true; refresh("Manage your equipment."); });
+        addButton(panel,"Inventory / Equipment",()->{
+            inventoryOpen=true;
+            refresh("Manage your equipment.");
+        });
         addButton(panel,"Main Menu",exit);
     }
     /** shows purchases using existing shop rules
@@ -144,7 +149,10 @@ public class AdventurePanel extends JPanel {
             int index=i; //slot for unequip click
             addButton(panel,"Unequip "+slots[i],()->refresh(game.unequipItem(index)));
         }
-        addButton(panel,"Back to Map",()->{ inventoryOpen=false; refresh("Returned to map."); });
+        addButton(panel,"Back to Map",()->{
+            inventoryOpen=false;
+            refresh("Returned to map.");
+        });
     }
     /** displays final outcome
      * @param panel target column
@@ -156,4 +164,5 @@ public class AdventurePanel extends JPanel {
         addButton(panel,"Main Menu",exit);
     }
 }
+
 

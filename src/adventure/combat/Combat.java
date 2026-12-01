@@ -93,4 +93,16 @@ public class Combat {
         }
         return result;
     }
+
+    /** forces a combat result for testing
+     * @param killEnemy true for victory, false for defeat
+     * @return testing result message
+     */
+    public String debugFinish(boolean killEnemy) {
+        if(isOver()) return "Battle already finished.";
+        if(killEnemy) getEnemy().debugDefeat();
+        else getPlayer().debugDefeat();
+        return killEnemy?"Test: enemy defeated.":"Test: player defeated.";
+    }
+
 }

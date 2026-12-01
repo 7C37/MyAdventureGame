@@ -45,7 +45,6 @@ public class Wizard extends GameCharacter {
             new Ability("Bonk",1,0,5,0,0,18),
             new Ability("Heal",1,20,0,0,18,0),
             new Ability("Fireball",2,25,20,0,0,0),
-            new Ability("Lightning Strike",2,40,30,0,0,0),
             new Ability("Black Hole",3,75,45,0,0,0)
         };
     }

@@ -172,5 +172,9 @@ public abstract class GameCharacter {
             +" | "+getPowerName()+": "+getPower()
             +" | Defense: "+defense;
     }
+
+    /** instantly defeats character for testing */
+    public void debugDefeat() { health=0; }
+
 }
 

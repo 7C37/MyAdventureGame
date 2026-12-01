@@ -16,8 +16,10 @@ public class GameWindow extends JFrame {
     private final JPanel pages=new JPanel(cards); //all screens
     /** current game */
     private AdventureGame game; //selected hero and run
-    /** start of game screen */
-    private final JPanel runPanel=plainPanel(); //temporary run screen
+    /** adventure screen */
+    private final JPanel runPanel=plainPanel(); //active run container
+    /** testing option */
+    private boolean testingCards; //false by default
 
     /** builds the phase 2 window */
     public GameWindow() {
@@ -27,6 +29,7 @@ public class GameWindow extends JFrame {
         setMinimumSize(new Dimension(850,550));
         setLocationRelativeTo(null);
         pages.add(menuPanel(),"menu");
+        pages.add(optionsPanel(),"options");
         pages.add(characterPanel(),"characters");
         pages.add(runPanel,"run");
         setContentPane(pages);
@@ -79,7 +82,9 @@ public class GameWindow extends JFrame {
     /** adds gap to menu column
      * @param group target menu
      */
-    private void space(JPanel group) { group.add(Box.createVerticalStrut(18)); }
+    private void space(JPanel group) {
+        group.add(Box.createVerticalStrut(18));
+    }
     /** builds main menu w/ background
      * @return main menu panel
      */
@@ -93,7 +98,28 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("New Game",()->cards.show(pages,"characters")));
         space(group);
+        group.add(button("Options",()->cards.show(pages,"options")));
+        space(group);
         group.add(button("Exit",()->dispose()));
+        panel.add(group);
+        return panel;
+    }
+    /** builds testing options
+     * @return options screen
+     */
+    private JPanel optionsPanel() {
+        JPanel panel=plainPanel(); //settings screen
+        JPanel group=stack(); //settings controls
+        group.add(label("OPTIONS",28));
+        space(group);
+        JCheckBox toggle=new JCheckBox("Show Kill / Die test cards",testingCards); //test switch
+        toggle.setBackground(group.getBackground());
+        toggle.setForeground(Color.WHITE);
+        toggle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        toggle.addActionListener(e->testingCards=toggle.isSelected());
+        group.add(toggle);
+        space(group);
+        group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
         return panel;
     }
@@ -115,7 +141,6 @@ public class GameWindow extends JFrame {
         panel.add(group);
         return panel;
     }
-
     /** starts graphical run from selected hero
      * @param hero chosen character
      */
@@ -123,12 +148,11 @@ public class GameWindow extends JFrame {
         game=new AdventureGame(hero); //phase 1 backend
         runPanel.removeAll();
         runPanel.setLayout(new BorderLayout());
-        runPanel.add(new AdventurePanel(game,()->cards.show(pages,"menu")),BorderLayout.CENTER);
+        runPanel.add(new AdventurePanel(game,()->cards.show(pages,"menu"),testingCards),BorderLayout.CENTER);
         runPanel.revalidate();
         runPanel.repaint();
         cards.show(pages,"run");
     }
-
     /** draws background art if installed */
     private static class ArtPanel extends JPanel {
         /** background image */
@@ -138,8 +162,11 @@ public class GameWindow extends JFrame {
          * @param path file location
          */
         public ArtPanel(String path) {
-            try { art=ImageIO.read(new File(path)); }
-            catch(IOException e) { System.out.println("Optional menu art missing: "+path); }
+            try {
+                art=ImageIO.read(new File(path));
+            } catch(IOException e) {
+                System.out.println("Optional menu art missing: "+path);
+            }
             setBackground(new Color(23,27,39));
         }
         /** paints scaled background
@@ -155,4 +182,5 @@ public class GameWindow extends JFrame {
         }
     }
 }
+
 
