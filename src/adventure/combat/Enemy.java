@@ -85,5 +85,16 @@ public class Enemy {
     public String toString() {
         return name+" | HP: "+health+"/"+maxHealth+" | Block: "+block;
     }
+
+    /** gets current hp
+     * @return remaining hp
+     */
+    public int getHealth() { return health; }
+
+    /** gets max hp
+     * @return health cap
+     */
+    public int getMaxHealth() { return maxHealth; }
+
 }
 

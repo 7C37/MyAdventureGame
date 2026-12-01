@@ -1,0 +1,159 @@
+package adventure.gui;
+import adventure.characters.GameCharacter;
+import adventure.game.AdventureGame;
+import adventure.items.Equipment;
+import adventure.world.NodeType;
+import java.awt.*;
+import java.util.List;
+import javax.swing.*;
+
+/** connects graphical exploration, shop, inventory, and combat */
+public class AdventurePanel extends JPanel {
+    /** current run */
+    private final AdventureGame game; //phase 1 backend
+    /** main menu action */
+    private final Runnable exit; //navigation callback
+    /** reusable combat screen */
+    private final CombatPanel battlePanel=new CombatPanel(); //fight display
+    /** inventory screen flag */
+    private boolean inventoryOpen; //true while viewing bag
+
+    /** starts GUI for selected hero
+     * @param game existing adventure run
+     * @param exit returns to main menu
+     */
+    public AdventurePanel(AdventureGame game,Runnable exit) {
+        this.game=game;
+        this.exit=exit;
+        setLayout(new BorderLayout(12,12));
+        setBackground(new Color(23,27,39));
+        setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
+        refresh("Choose a location to visit.");
+    }
+    /** creates readable screen label
+     * @param text caption
+     * @param size font size
+     * @return label
+     */
+    private JLabel label(String text,int size) {
+        JLabel label=new JLabel(text); //display caption
+        label.setFont(new Font("SansSerif",Font.BOLD,size));
+        label.setForeground(Color.WHITE);
+        label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        return label;
+    }
+    /** creates stack for menu buttons
+     * @return centered column
+     */
+    private JPanel column() {
+        JPanel panel=new JPanel(); //vertical button stack
+        panel.setLayout(new BoxLayout(panel,BoxLayout.Y_AXIS));
+        panel.setBackground(new Color(35,41,57));
+        panel.setBorder(BorderFactory.createEmptyBorder(24,36,24,36));
+        return panel;
+    }
+    /** adds a clickable menu action
+     * @param panel target column
+     * @param text button caption
+     * @param action action on click
+     */
+    private void addButton(JPanel panel,String text,Runnable action) {
+        JButton button=new JButton(text); //menu action
+        button.setAlignmentX(Component.CENTER_ALIGNMENT);
+        button.setMaximumSize(new Dimension(560,45));
+        button.setFont(new Font("SansSerif",Font.PLAIN,16));
+        button.addActionListener(e->action.run());
+        panel.add(Box.createVerticalStrut(12));
+        panel.add(button);
+    }
+    /** presents selected menu and last result
+     * @param message latest result or error
+     */
+    private void refresh(String message) {
+        removeAll();
+        if(game.getCombat()!=null) {
+            battlePanel.start(game.getCombat(),game.getStage().getName(),()->refresh(game.resolveBattle()),exit);
+            add(battlePanel,BorderLayout.CENTER);
+        } else {
+            JPanel panel=column(); //active menu
+            if(game.isFinished()) showResult(panel);
+            else if(game.isShopping()) showShop(panel);
+            else if(inventoryOpen) showInventory(panel);
+            else showMap(panel);
+            JScrollPane scroll=new JScrollPane(panel); //supports long inventory
+            scroll.setBorder(null);
+            add(scroll,BorderLayout.CENTER);
+            JLabel status=label(message,15); //operation feedback
+            add(status,BorderLayout.SOUTH);
+        }
+        revalidate();
+        repaint();
+    }
+    /** shows paths and run information
+     * @param panel target column
+     */
+    private void showMap(JPanel panel) {
+        GameCharacter hero=game.getPlayer(); //selected hero
+        panel.add(label(game.getStage().getName()+"  |  Path "+(game.getRow()+1)+"/4",27));
+        panel.add(Box.createVerticalStrut(12));
+        panel.add(label(hero.getName()+"  |  HP "+hero.getHealth()+"/"+hero.getMaxHealth()+"  |  Gold "+game.getGold(),18));
+        NodeType[] choices=game.getOptions(); //valid nodes
+        for(int i=0;i<choices.length;i++) {
+            int selected=i+1; //one-based option
+            addButton(panel,choices[i].getLabel(),()->refresh(game.chooseNode(selected)));
+        }
+        addButton(panel,"Inventory / Equipment",()->{ inventoryOpen=true; refresh("Manage your equipment."); });
+        addButton(panel,"Main Menu",exit);
+    }
+    /** shows purchases using existing shop rules
+     * @param panel target column
+     */
+    private void showShop(JPanel panel) {
+        panel.add(label("Shop  |  Gold: "+game.getGold(),27));
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(label("HP: "+game.getPlayer().getHealth()+"/"+game.getPlayer().getMaxHealth(),17));
+        addButton(panel,"Healing Supplies (+25 HP) - 15 gold",()->refresh(game.buySupplies()));
+        Equipment[] stock=game.getShopItems(); //available gear
+        for(int i=0;i<stock.length;i++) {
+            int index=i; //fixed selection for callback
+            Equipment item=stock[i]; //displayed item
+            addButton(panel,item+" - "+item.getPrice()+" gold",()->refresh(game.buyGear(index)));
+        }
+        addButton(panel,"Leave Shop",()->refresh(game.leaveShop()));
+    }
+    /** shows inventory and clickable equipment actions
+     * @param panel target column
+     */
+    private void showInventory(JPanel panel) {
+        panel.add(label("Inventory / Equipment",27));
+        panel.add(Box.createVerticalStrut(12));
+        JTextArea summary=new JTextArea(game.getInventory().describe()); //equipment summary
+        summary.setEditable(false);
+        summary.setFont(new Font("Monospaced",Font.PLAIN,14));
+        summary.setBackground(new Color(35,41,57));
+        summary.setForeground(Color.WHITE);
+        summary.setMaximumSize(new Dimension(700,240));
+        panel.add(summary);
+        List<Equipment> bag=game.getInventory().getItems(); //unequipped gear
+        for(int i=0;i<bag.size();i++) {
+            int index=i; //slot for equip click
+            addButton(panel,"Equip: "+bag.get(i).getName(),()->refresh(game.equipItem(index)));
+        }
+        Equipment.Slot[] slots=Equipment.Slot.values(); //all wearable positions
+        for(int i=0;i<slots.length;i++) {
+            int index=i; //slot for unequip click
+            addButton(panel,"Unequip "+slots[i],()->refresh(game.unequipItem(index)));
+        }
+        addButton(panel,"Back to Map",()->{ inventoryOpen=false; refresh("Returned to map."); });
+    }
+    /** displays final outcome
+     * @param panel target column
+     */
+    private void showResult(JPanel panel) {
+        panel.add(label(game.hasWon()?"VICTORY!":"DEFEAT",36));
+        panel.add(Box.createVerticalStrut(15));
+        panel.add(label(game.hasWon()?"You cleared all three stages.":"Your adventure has ended.",20));
+        addButton(panel,"Main Menu",exit);
+    }
+}
+

@@ -72,5 +72,13 @@ public class Inventory {
         for(int i=0;i<bag.size();i++) msg.append(i+1).append(") ").append(bag.get(i)).append("\n");
         return msg.toString();
     }
+
+    /** gets carried gear w/o allowing direct edits
+     * @return unequipped item list
+     */
+    public java.util.List<Equipment> getItems() {
+        return java.util.List.copyOf(bag);
+    }
+
 }
 
