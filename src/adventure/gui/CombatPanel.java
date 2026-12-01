@@ -46,7 +46,7 @@ public class CombatPanel extends JPanel {
         setBackground(new Color(23,27,39));
         setBorder(BorderFactory.createEmptyBorder(12,18,12,18));
         addComponentListener(new ComponentAdapter() {
-            /** scales controls with window size */
+            /** scales non-gameplay controls with the window */
             @Override public void componentResized(ComponentEvent e) { resizeUi(); }
         });
     }
@@ -133,19 +133,18 @@ public class CombatPanel extends JPanel {
         SpritePanel art=player?makeHeroSprite():makeEnemySprite(); //animated fighter
         if(player) heroArt=art;
         else enemyArt=art;
-        panel.add(new AnchorHud(stats,art),BorderLayout.NORTH); //center above sprite
-        panel.add(art,BorderLayout.CENTER); //remaining height is sprite space
+        panel.add(new AnchorHud(stats,art),BorderLayout.NORTH); //hud above its matching sprite
+        panel.add(art,BorderLayout.CENTER); //all remaining height is sprite space
         return panel;
     }
-    /** aligns a fixed-width hud over its sprite */
+    /** aligns a fixed-width hud over its sprite, not the screen edge */
     private static class AnchorHud extends JPanel {
-        /** status content */
-        private final JPanel stats; //hp, ap, resource
-        /** related fighter */
-        private final SpritePanel sprite; //sprite anchor
+        /** status and associated sprite */
+        private final JPanel stats; //status content
+        private final SpritePanel sprite; //anchor source
 
         /** creates anchored status region
-         * @param stats fighter information
+         * @param stats hp, ap, and resource information
          * @param sprite related fighter
          */
         AnchorHud(JPanel stats,SpritePanel sprite) {
@@ -155,18 +154,18 @@ public class CombatPanel extends JPanel {
             setOpaque(false);
             add(stats);
         }
-        /** reserves height for status bars
+        /** reserves only the height needed for status bars
          * @return hud dimensions
          */
         @Override public Dimension getPreferredSize() {
             return new Dimension(0,stats.getPreferredSize().height);
         }
-        /** centers hud over sprite position */
+        /** centers the hud over the fighter's horizontal anchor */
         @Override public void doLayout() {
             int width=Math.min(getWidth(),stats.getPreferredSize().width); //fixed bar width
-            int height=stats.getPreferredSize().height; //hud height
-            int x=(int)Math.round(getWidth()*sprite.getHorizontalAnchor()-width/2.0); //match sprite
-            x=Math.max(0,Math.min(getWidth()-width,x)); //keep inside arena
+            int height=stats.getPreferredSize().height; //natural hud height
+            int x=(int)Math.round(getWidth()*sprite.getHorizontalAnchor()-width/2.0); //match sprite placement
+            x=Math.max(0,Math.min(getWidth()-width,x)); //stay onscreen
             stats.setBounds(x,0,width,height);
         }
     }
@@ -194,7 +193,7 @@ public class CombatPanel extends JPanel {
             }
             default -> {
                 SpritePanel sprite=new SpritePanel(base+"WizardIdle.png",32,48,6);
-                sprite.setPlacement(0.76,true); //witch on flat arena floor
+                sprite.setPlacement(0.76,true); //align witch with flat arena floor
                 sprite.register("attack",base+"WizardCast.png",48,48,false);
                 sprite.register("hurt",base+"WizardHurt.png",32,48,false);
                 sprite.register("death",base+"WizardDeath.png",32,48,false,6);
@@ -209,17 +208,17 @@ public class CombatPanel extends JPanel {
     private SpritePanel makeEnemySprite() {
         return EnemySprites.create(battle.getEnemy().getName());
     }
-    /** centers cards and scales them with window size */
+    /** centers cards and scales them to the window size */
     private static class CardRow extends JPanel {
-        /** size multiplier */
-        private double scale=1; //relative to default
+        /** shared menu scale */
+        private double scale=1; //card dimensions relative to default
         /** creates card row */
         CardRow() {
             super(null);
             setOpaque(false);
             setPreferredSize(new Dimension(0,176));
         }
-        /** adjusts card row height
+        /** adjusts card row height when screen size changes
          * @param value ui scale
          */
         void setScale(double value) {
@@ -229,24 +228,23 @@ public class CombatPanel extends JPanel {
             revalidate();
             repaint();
         }
-        /** keeps cards grouped together */
+        /** fits all cards together rather than spreading them apart */
         @Override public void doLayout() {
             int count=getComponentCount(); //number of cards
             if(count==0) return;
-            int gap=(int)Math.round(9*scale); //card spacing
+            int gap=(int)Math.round(9*scale); //proportional spacing
             int available=Math.max(1,getWidth()-10-(count-1)*gap); //usable width
-            int width=Math.max(1,Math.min((int)Math.round(128*scale),available/count)); //card width
-            int height=Math.max(1,Math.min(getHeight()-4,(int)Math.round(width*252.0/180))); //aspect ratio
-            int total=count*width+(count-1)*gap; //row width
-            int x=(getWidth()-total)/2,y=(getHeight()-height)/2; //center row
-            for(int i=0;i<count;i++)
-                getComponent(i).setBounds(x+i*(width+gap),y,width,height);
+            int width=Math.max(1,Math.min((int)Math.round(128*scale),available/count)); //scaled card width
+            int height=Math.max(1,Math.min(getHeight()-4,(int)Math.round(width*252.0/180))); //card aspect
+            int total=count*width+(count-1)*gap; //centered row width
+            int x=(getWidth()-total)/2,y=(getHeight()-height)/2; //row origin
+            for(int i=0;i<count;i++) getComponent(i).setBounds(x+i*(width+gap),y,width,height);
         }
     }
-    /** scales cards and text while preserving bar dimensions */
+    /** scales cards and miscellaneous controls while keeping hp bars fixed */
     private void resizeUi() {
         if(cardRow==null||heading==null||getWidth()<100||getHeight()<100) return;
-        double scale=Math.max(0.9,Math.min(1.65,Math.min(getWidth()/1100.0,getHeight()/700.0))); //ui scale
+        double scale=Math.max(0.9,Math.min(1.65,Math.min(getWidth()/1100.0,getHeight()/700.0))); //whole ui scale
         cardRow.setScale(scale);
         heading.setFont(new Font("SansSerif",Font.BOLD,(int)Math.round(23*scale)));
         output.setFont(new Font("SansSerif",Font.PLAIN,(int)Math.round(13*scale)));
@@ -254,58 +252,59 @@ public class CombatPanel extends JPanel {
         quit.setPreferredSize(new Dimension((int)Math.round(110*scale),(int)Math.round(28*scale)));
         revalidate();
     }
-    /** keeps both sprite scales consistent */
+    /** sets the same sprite scale using the smaller available fighter area */
     private void resizeSprites() {
         if(heroArt==null||enemyArt==null) return;
-        int width=Math.min(heroArt.getWidth(),enemyArt.getWidth()); //shared width
-        int height=Math.min(heroArt.getHeight(),enemyArt.getHeight()); //shared height
-        if(width<24||height<24) return;
-        double fitW=(width-14.0)/300.0; //warrior base width
-        double fitH=(height-12.0)/288.0; //wizard base height
-        double scale=Math.max(0.05,Math.min(1.6,Math.min(fitW,fitH))); //shared scale
+        int width=Math.min(heroArt.getWidth(),enemyArt.getWidth()); //shared usable width
+        int height=Math.min(heroArt.getHeight(),enemyArt.getHeight()); //shared usable height
+        if(width<24||height<24) return; //wait for initial layout
+        double fitW=(width-14.0)/300.0; //largest base sprite width: warrior
+        double fitH=(height-12.0)/288.0; //largest base sprite height: wizard
+        double scale=Math.max(0.05,Math.min(1.6,Math.min(fitW,fitH))); //one scene scale
         heroArt.setSceneScale(scale);
         enemyArt.setSceneScale(scale);
     }
-    /** builds combat layout */
+    /** builds responsive battle arena and centered card row */
     private void buildScreen() {
         removeAll();
-        heading=new JLabel(zone+"  |  COMBAT",SwingConstants.CENTER); //stage title
+        heading=new JLabel(zone+"  |  COMBAT",SwingConstants.CENTER); //stage caption
         heading.setFont(new Font("SansSerif",Font.BOLD,23));
         heading.setForeground(Color.WHITE);
         add(heading,BorderLayout.NORTH);
-        JPanel fighters=new StageBackground(zone); //zone art
-        fighters.setLayout(new GridLayout(1,2,8,0)); //both fighters
+        JPanel fighters=new StageBackground(zone); //zone artwork
+        fighters.setLayout(new GridLayout(1,2,8,0)); //two responsive fighter areas
         fighters.add(fighter(true));
         fighters.add(fighter(false));
         fighters.addComponentListener(new ComponentAdapter() {
-            /** resizes both sprites together */
+            /** adjusts both sprites together when the arena changes size */
             @Override public void componentResized(ComponentEvent e) { resizeSprites(); }
         });
         add(fighters,BorderLayout.CENTER);
         JPanel footer=new JPanel(new BorderLayout(6,8)); //cards and feedback
         footer.setBackground(getBackground());
         Ability[] abilities=battle.getPlayer().getAbilities(); //class moves
-        cardRow=new CardRow(); //responsive card row
+        cardRow=new CardRow(); //centered, scaled card layout
+        JPanel buttons=cardRow; //card container
         skills=new JButton[abilities.length];
         for(int i=0;i<abilities.length;i++) {
-            int index=i; //clicked ability
-            Ability ability=abilities[i]; //ability data
-            JButton button=new AbilityCard(ability,battle.getPlayer(),()->useAbility(index));
+            int index=i; //click target
+            Ability ability=abilities[i]; //selected move
+            JButton button=new AbilityCard(ability,battle.getPlayer(),battle.getEnchants(),index,battle.getGoldSaved(),()->useAbility(index)); //illustrated card
             skills[i]=button;
-            cardRow.add(button);
+            buttons.add(button);
         }
         if(testingCards) {
-            killButton=new AbilityCard("KILL","Defeat enemy","TEST ONLY","Red15.png",0,()->testFinish(true));
-            dieButton=new AbilityCard("DIE","Defeat hero","TEST ONLY","White3.png",0,()->testFinish(false));
-            cardRow.add(killButton);
-            cardRow.add(dieButton);
+            killButton=new AbilityCard("KILL","Defeat enemy","TEST ONLY","Red15.png",0,()->testFinish(true)); //testing card
+            dieButton=new AbilityCard("DIE","Defeat hero","TEST ONLY","White3.png",0,()->testFinish(false)); //testing card
+            buttons.add(killButton);
+            buttons.add(dieButton);
         }
-        endButton=new AbilityCard("END TURN","Enemy acts","Restore AP","White14.png",0,()->endTurn());
-        cardRow.add(endButton);
-        footer.add(cardRow,BorderLayout.CENTER);
+        endButton=new AbilityCard("END TURN","Enemy acts","Restore AP","White14.png",0,()->endTurn()); //turn card
+        buttons.add(endButton);
+        footer.add(buttons,BorderLayout.CENTER);
         JPanel info=new JPanel(new BorderLayout()); //feedback row
         info.setOpaque(false);
-        output=new JLabel(); //combat message
+        output=new JLabel(); //combat log
         output.setForeground(Color.WHITE);
         info.add(output,BorderLayout.CENTER);
         quit=new JButton("Main Menu"); //exit game
@@ -313,27 +312,27 @@ public class CombatPanel extends JPanel {
         info.add(quit,BorderLayout.EAST);
         footer.add(info,BorderLayout.SOUTH);
         add(footer,BorderLayout.SOUTH);
-        SwingUtilities.invokeLater(this::resizeUi);
+        SwingUtilities.invokeLater(this::resizeUi); //size controls after first layout
         revalidate();
         repaint();
     }
-    /** refreshes stats without restarting animations
+    /** updates stats without resetting animations
      * @param message latest action result
      */
     private void updateStats(String message) {
-        GameCharacter hero=battle.getPlayer(); //player
-        Enemy enemy=battle.getEnemy(); //enemy
+        GameCharacter hero=battle.getPlayer(); //player data
+        Enemy enemy=battle.getEnemy(); //enemy data
         setBar(hp,hero.getHealth(),hero.getMaxHealth(),"HP");
         setBar(ap,hero.getAP(),hero.getMaxAP(),"AP");
         setBar(resource,hero.getResource(),hero.getMaxResource(),hero.getResourceName());
         setBar(enemyHp,enemy.getHealth(),enemy.getMaxHealth(),"HP");
         blockText.setText("Block: "+battle.getBlock());
-        intentText.setText("Next action: "+enemy.getIntent());
+        intentText.setText("Intent: "+battle.getEnemyIntent());
         output.setText(message);
         Ability[] abilities=hero.getAbilities(); //current costs
         for(int i=0;i<skills.length;i++) {
             skills[i].setEnabled(!animating&&!battle.isOver());
-            ((AbilityCard)skills[i]).setAffordable(hero.getAP()>=abilities[i].apCost()&&hero.getResource()>=abilities[i].resourceCost());
+            ((AbilityCard)skills[i]).setAffordable(battle.cannotPlay(i)==null);
         }
         endButton.setEnabled(!animating&&!battle.isOver());
         if(testingCards) {
@@ -341,16 +340,15 @@ public class CombatPanel extends JPanel {
             dieButton.setEnabled(!animating&&!battle.isOver());
         }
     }
-    /** uses a skill and plays its animation
-     * @param index chosen ability
+    /** applies skill once, then plays its result
+     * @param index skill index
      */
     private void useAbility(int index) {
         if(animating||battle.isOver()) return;
-        Ability ability=battle.getPlayer().getAbilities()[index]; //selected move
-        int beforeAP=battle.getPlayer().getAP(); //detect invalid move
+        Ability ability=battle.getPlayer().getAbilities()[index]; //chosen move
         int beforeEnemyHP=battle.getEnemy().getHealth(); //detect damage
-        String result=battle.playAbility(index); //backend combat
-        if(battle.getPlayer().getAP()==beforeAP) {
+        String result=battle.playAbility(index); //phase 1 mechanics
+        if(!battle.wasLastAbilityPlayed()) {
             SoundManager.effect("CantDoSomething"); //rejected ability
             updateStats(result);
             return;
@@ -358,7 +356,7 @@ public class CombatPanel extends JPanel {
         animating=true;
         SoundManager.effect(abilitySound(ability)); //selected skill effect
         updateStats(result);
-        String action=ability.damage()>0?"attack":"defend"; //temporary animation mapping
+        String action=battle.cardValues(index).damage()>0?"attack":"defend"; //temporary animation mapping
         heroArt.playOnce(action,()->{
             if(battle.getEnemy().getHealth()<=0) {
                 SoundManager.effect("EnemyDefeat");
@@ -369,9 +367,9 @@ public class CombatPanel extends JPanel {
             } else finishAction(result);
         });
     }
-    /** selects effect matching backend ability
+    /** selects the effect matching a backend ability
      * @param ability chosen skill
-     * @return sound name without extension
+     * @return sound filename without extension
      */
     private String abilitySound(Ability ability) {
         return switch(ability.name()) {
@@ -381,10 +379,10 @@ public class CombatPanel extends JPanel {
             default -> ability.damage()>0?"Melee":"Block";
         };
     }
-    /** ends turn and animates enemy action */
+    /** ends one turn and animates enemy response */
     private void endTurn() {
         if(animating||battle.isOver()) return;
-        int beforeHP=battle.getPlayer().getHealth(); //health before turn
+        int beforeHP=battle.getPlayer().getHealth(); //hp before turn
         boolean attacked=battle.getEnemy().willAttack(); //backend intent before acting
         String result=battle.endTurn(); //backend turn logic
         animating=true;
@@ -405,12 +403,12 @@ public class CombatPanel extends JPanel {
             } else finishAction(result);
         });
     }
-    /** forces test victory or defeat
-     * @param killEnemy true for victory
+    /** forces a testing result
+     * @param killEnemy true for win, false for loss
      */
     private void testFinish(boolean killEnemy) {
         if(!testingCards||animating||battle.isOver()) return;
-        String result=battle.debugFinish(killEnemy); //backend testing action
+        String result=battle.debugFinish(killEnemy); //backend testing result
         animating=true;
         updateStats(result);
         SoundManager.effect(killEnemy?"EnemyDefeat":"PlayerDeath"); //testing outcome sound
@@ -418,7 +416,7 @@ public class CombatPanel extends JPanel {
         target.playOnce("death",()->finishAction(result));
     }
     /** resumes input or resolves completed fight
-     * @param result latest message
+     * @param result latest combat message
      */
     private void finishAction(String result) {
         animating=false;

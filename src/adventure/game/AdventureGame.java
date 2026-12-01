@@ -2,6 +2,7 @@ package adventure.game;
 import adventure.characters.GameCharacter;
 import adventure.combat.Combat;
 import adventure.items.*;
+import adventure.enchants.*;
 import adventure.items.Equipment.*;
 import adventure.world.*;
 import java.util.ArrayList;
@@ -26,6 +27,11 @@ public class AdventureGame {
     private int row; //row 0-3
     /** gold balance */
     private int gold; //currency
+    /** permanent skill enchantments */
+    private final CardEnchantments enchants; //four card slots
+    /** reward choices waiting after battle */
+    private List<Enchantment> offers=List.of(); //select one then a card
+    private int selectedOffer=-1; //chosen enchant, -1 if none
     /** current shop inventory */
     private final ArrayList<Equipment> shopStock=new ArrayList<>(); //stock stays stable until leaving shop
     /** game flags */
@@ -36,6 +42,7 @@ public class AdventureGame {
     public AdventureGame(GameCharacter player) {
         if(player==null||!player.isAlive()) throw new IllegalArgumentException("Invalid character");
         this.player=player;
+        enchants=new CardEnchantments(player.getMaxResource());
     }
     /** gets available nodes */
     public NodeType[] getOptions() { return stage.getOptions(row); }
@@ -44,14 +51,14 @@ public class AdventureGame {
      * @return result message
      */
     public String chooseNode(int choice) {
-        if(finished||combat!=null||shopping) return "Cannot choose a node right now.";
+        if(finished||combat!=null||shopping||!offers.isEmpty()) return "Finish your enchant reward first.";
         NodeType[] choices=getOptions(); //available paths
         if(choice<1||choice>choices.length) return "Invalid node. Try again.";
         NodeType type=choices[choice-1]; //selected path
         switch(type) {
             case ENEMY,ELITE,BOSS -> {
                 encounter=type;
-                combat=new Combat(player,stage.createEnemy(type));
+                combat=new Combat(player,stage.createEnemy(type),enchants,gold);
                 return "Encounter: "+combat.getEnemy().getName()+"!";
             }
             case TREASURE -> {
@@ -138,6 +145,8 @@ public class AdventureGame {
         int base=(encounter==NodeType.ELITE?35:encounter==NodeType.BOSS?45:15)+stage.getNumber()*5; //base gold
         int reward=player.goldReward(base); //gold bonuses apply to rewards
         gold+=reward;
+        offers=EnchantFactory.offer(encounter,random,enchants,player.getAbilities()); //one reward per victory
+        selectedOffer=-1;
         String extra=""; //elite loot details
         if(encounter==NodeType.ELITE) {
             Rarity floor=stage.getNumber()==3?Rarity.EPIC:Rarity.RARE; //guaranteed higher quality
@@ -159,6 +168,52 @@ public class AdventureGame {
         row++;
         return "Enemy defeated! Collected "+reward+" gold."+extra;
     }
+    /** gets permanent skill enchants */
+    public CardEnchantments getEnchants() { return enchants; }
+    /** gets post-combat reward choices */
+    public List<Enchantment> getEnchantOffers() { return offers; }
+    /** gets selected offer index */
+    public int getSelectedEnchantOffer() { return selectedOffer; }
+    /** chooses one enchant before selecting its destination card
+     * @param index offered reward index
+     * @return next step
+     */
+    public String selectEnchant(int index) {
+        if(index<0||index>=offers.size()) return "Invalid enchant choice.";
+        selectedOffer=index;
+        return "Select a card for "+offers.get(index).name()+".";
+    }
+    /** returns to reward choices before binding */
+    public String backToEnchantChoices() {
+        selectedOffer=-1;
+        return "Choose an enchant reward.";
+    }
+    /** checks whether selected reward fits a target card
+     * @param cardIndex ability slot
+     * @return true when eligible
+     */
+    public boolean canBindSelected(int cardIndex) {
+        if(selectedOffer<0||selectedOffer>=offers.size()||cardIndex<0||cardIndex>=player.getAbilities().length) return false;
+        return enchants.canBind(cardIndex,player.getAbilities()[cardIndex],offers.get(selectedOffer));
+    }
+    /** attaches the chosen enchant and closes the reward screen
+     * @param cardIndex target card
+     * @return status message
+     */
+    public String bindSelectedEnchant(int cardIndex) {
+        if(!canBindSelected(cardIndex)) return "That card cannot accept this enchant.";
+        Enchantment chosen=offers.get(selectedOffer); //permanent reward
+        enchants.bind(cardIndex,player.getAbilities()[cardIndex],chosen);
+        offers=List.of();
+        selectedOffer=-1;
+        return "Added "+chosen.name()+" to "+player.getAbilities()[cardIndex].name()+".";
+    }
+    /** passes up an optional reward */
+    public String skipEnchant() {
+        offers=List.of();
+        selectedOffer=-1;
+        return "Skipped the enchant reward.";
+    }
     /** accessors */
     public GameCharacter getPlayer() { return player; }
     /** gets inventory */
@@ -178,6 +233,7 @@ public class AdventureGame {
     /** checks victory */
     public boolean hasWon() { return won; }
 }
+
 
 
 

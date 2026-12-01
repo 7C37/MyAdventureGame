@@ -4,6 +4,8 @@ import adventure.characters.*;
 import adventure.combat.Combat;
 import adventure.game.AdventureGame;
 import adventure.items.Equipment;
+import adventure.enchants.Enchantment;
+import java.util.List;
 import adventure.world.NodeType;
 
 /** handles console menus and user input */
@@ -22,8 +24,9 @@ public class ConsoleUI {
         AdventureGame game=new AdventureGame(player); //active run
         System.out.println("Adventure started! Clear all three stages.");
         try {
-            while(running&&!game.isFinished()) {
+            while(running&&(!game.isFinished()||!game.getEnchantOffers().isEmpty())) {
                 if(game.getCombat()!=null) battleMenu(input,game);
+                else if(!game.getEnchantOffers().isEmpty()) enchantMenu(input,game);
                 else if(game.isShopping()) shopMenu(input,game);
                 else nodeMenu(input,game);
             }
@@ -101,6 +104,35 @@ public class ConsoleUI {
         }
     }
 
+    /** chooses a post-combat enchant reward and eligible target card
+     * @param input shared scanner
+     * @param game active adventure
+     */
+    private void enchantMenu(Scanner input,AdventureGame game) {
+        List<Enchantment> options=game.getEnchantOffers(); //current reward selection
+        if(game.getSelectedEnchantOffer()<0) {
+            System.out.println("\nChoose one enchant reward:");
+            for(int i=0;i<options.size();i++) System.out.println((i+1)+") "+options.get(i).rarity()+" "+options.get(i).name()+": "+options.get(i).description());
+            System.out.println("S) Skip enchant");
+            String choice=input.nextLine().trim(); //offer selection
+            if(choice.equalsIgnoreCase("s")) { System.out.println(game.skipEnchant());return; }
+            try { System.out.println(game.selectEnchant(Integer.parseInt(choice)-1)); }
+            catch(NumberFormatException e) { System.out.println("Enter a valid reward number."); }
+        } else {
+            System.out.println("Choose a card to enchant:");
+            Ability[] cards=game.getPlayer().getAbilities(); //four possible slots
+            for(int i=0;i<cards.length;i++) {
+                boolean eligible=game.canBindSelected(i); //compatibility check
+                System.out.println((i+1)+") "+cards[i].name()+" ("+game.getEnchants().get(i).size()+"/2)"+(eligible?"":" [unavailable]"));
+            }
+            System.out.println("B) Back to enchant choices, S) Skip");
+            String choice=input.nextLine().trim(); //target selection
+            if(choice.equalsIgnoreCase("b")) System.out.println(game.backToEnchantChoices());
+            else if(choice.equalsIgnoreCase("s")) System.out.println(game.skipEnchant());
+            else try { System.out.println(game.bindSelectedEnchant(Integer.parseInt(choice)-1)); }
+            catch(NumberFormatException e) { System.out.println("Enter a valid card number."); }
+        }
+    }
     /** displays fixed skills and resolves player actions
      * @param input shared scanner
      * @param game current run
@@ -108,11 +140,12 @@ public class ConsoleUI {
     private void battleMenu(Scanner input,AdventureGame game) {
         Combat fight=game.getCombat(); //active battle
         System.out.println("\n"+fight.getPlayer()+" | Block: "+fight.getBlock());
-        System.out.println(fight.getEnemy()+" | Intent: "+fight.getEnemy().getIntent());
+        System.out.println(fight.getEnemy()+" | Intent: "+fight.getEnemyIntent());
         Ability[] skills=fight.getPlayer().getAbilities(); //character moves
         for(int i=0;i<skills.length;i++) {
             Ability skill=skills[i]; //displayed move
-            System.out.println((i+1)+") "+skill.name()+" ("+skill.apCost()+" AP, "+skill.resourceCost()+" "+fight.getPlayer().getResourceName()+")");
+            var v=fight.cardValues(i); //enchanted cost and effects
+            System.out.println((i+1)+") "+skill.name()+" ("+v.ap()+" AP, "+v.resource()+" "+fight.getPlayer().getResourceName()+", "+v.damage()+" dmg, "+v.block()+" block, x"+v.casts()+")");
         }
         System.out.println("6) End turn  7) Quit");
         String choice=input.nextLine().trim(); //chosen action
@@ -131,7 +164,6 @@ public class ConsoleUI {
         System.out.println(result);
         if(fight.isOver()) System.out.println(game.resolveBattle());
     }
-
 }
 
 

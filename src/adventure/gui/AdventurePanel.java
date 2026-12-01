@@ -2,6 +2,8 @@ package adventure.gui;
 import adventure.characters.GameCharacter;
 import adventure.game.AdventureGame;
 import adventure.items.Equipment;
+import adventure.enchants.Enchantment;
+import adventure.characters.Ability;
 import adventure.world.NodeType;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
@@ -83,7 +85,8 @@ public class AdventurePanel extends JPanel {
             add(battlePanel,BorderLayout.CENTER);
         } else {
             JPanel panel=column(); //active menu
-            if(game.isFinished()) showResult(panel);
+            if(!game.getEnchantOffers().isEmpty()) showEnchantReward(panel);
+            else if(game.isFinished()) showResult(panel);
             else if(game.isShopping()) showShop(panel);
             else if(inventoryOpen) showInventory(panel);
             else showMap(panel);
@@ -117,10 +120,10 @@ public class AdventurePanel extends JPanel {
         int width=Math.min(view.width-85,(int)Math.round(430*scale)); //button width
         int height=(int)Math.round(46*scale); //button height
         for(Component c:panel.getComponents()) {
-            if(c instanceof ItemTile tile) {
+            if(c instanceof ItemTile||c instanceof EnchantTile) {
                 Dimension d=new Dimension(Math.min(view.width-65,(int)Math.round(560*scale)),(int)Math.round(90*scale)); //larger item card
-                tile.setPreferredSize(d);
-                tile.setMaximumSize(d);
+                ((JComponent)c).setPreferredSize(d);
+                ((JComponent)c).setMaximumSize(d);
             } else if(c instanceof JButton button) {
                 Dimension d=new Dimension(width,height); //one consistent button size
                 button.setPreferredSize(d);
@@ -235,6 +238,53 @@ public class AdventurePanel extends JPanel {
             inventoryOpen=false;
             refresh("Returned to map.");
         });
+    }
+    /** displays post-fight enchant choices then card binding
+     * @param panel reward menu container
+     */
+    private void showEnchantReward(JPanel panel) {
+        panel.add(label("ENCHANT REWARD",28));
+        panel.add(Box.createVerticalStrut(12));
+        panel.add(label("Choose one enchant, then choose a card (max 2 per card)",16));
+        if(game.getSelectedEnchantOffer()<0) {
+            List<Enchantment> options=game.getEnchantOffers(); //three offered modifiers
+            for(int i=0;i<options.size();i++) {
+                int index=i; //fixed selection index
+                EnchantTile tile=new EnchantTile(options.get(i),()->{
+                    SoundManager.effect("ClickSound");
+                    refresh(game.selectEnchant(index));
+                });
+                panel.add(Box.createVerticalStrut(12));
+                panel.add(tile);
+            }
+        } else {
+            Enchantment selected=game.getEnchantOffers().get(game.getSelectedEnchantOffer()); //chosen modifier
+            panel.add(Box.createVerticalStrut(12));
+            panel.add(label(selected.rarity()+" "+selected.name()+" - "+selected.description(),16));
+            panel.add(Box.createVerticalStrut(12));
+            JPanel row=new JPanel(new FlowLayout(FlowLayout.CENTER,9,5)); //four existing ability cards
+            row.setOpaque(false);
+            row.setAlignmentX(Component.CENTER_ALIGNMENT);
+            row.setPreferredSize(new Dimension(570,190));
+            row.setMaximumSize(new Dimension(570,190));
+            Ability[] cards=game.getPlayer().getAbilities(); //class ability list
+            for(int i=0;i<cards.length;i++) {
+                int index=i; //card to enchant
+                AbilityCard card=new AbilityCard(cards[i],game.getPlayer(),game.getEnchants(),index,game.getGold(),()->{
+                    SoundManager.effect("EquipOn");
+                    refresh(game.bindSelectedEnchant(index));
+                });
+                card.setPreferredSize(new Dimension(124,174));
+                card.setEnabled(game.canBindSelected(index)); //full/ineligible cards cannot bind
+                row.add(card);
+            }
+            panel.add(row);
+            addButton(panel,"Choose a different enchant",()->{
+                SoundManager.effect("ClickSound");
+                refresh(game.backToEnchantChoices());
+            });
+        }
+        addButton(panel,"Skip enchant",()->refresh(game.skipEnchant()));
     }
     /** displays final outcome
      * @param panel target column

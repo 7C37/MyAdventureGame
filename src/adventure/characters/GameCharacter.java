@@ -128,6 +128,12 @@ public abstract class GameCharacter {
     public void gainResource(int amount) {
         if(amount>0) resource=Math.min(maxResource,resource+resourceGainAmount(amount));
     }
+    /** adds resource already calculated with equipment bonuses
+     * @param amount final gain without another modifier application
+     */
+    public void gainCalculatedResource(int amount) {
+        if(amount>0) resource=Math.min(maxResource,resource+amount);
+    }
     /** spends resource if affordable
      * @param cost required resource
      * @return true if paid
@@ -200,5 +206,6 @@ public abstract class GameCharacter {
             +" | AP: "+ap+"/"+maxAP+" | "+getPowerName()+": "+getPower()+" | Block bonus: "+getDefense();
     }
 }
+
 
 
