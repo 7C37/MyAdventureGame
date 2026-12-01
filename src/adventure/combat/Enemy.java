@@ -8,6 +8,8 @@ public class Enemy {
     private final int maxHealth; //health cap
     /** base attack */
     private final int damage; //attack dmg
+    /** whether this enemy is a boss */
+    private final boolean boss; //affects ai aggression
     /** current hp */
     private int health; //current hp
     /** current block */
@@ -20,12 +22,20 @@ public class Enemy {
      * @param hp starting hp
      * @param damage attack dmg
      */
-    public Enemy(String name,int hp,int damage) {
+    public Enemy(String name,int hp,int damage) { this(name,hp,damage,false); }
+    /** creates enemy with optional boss behavior
+     * @param name enemy name
+     * @param hp starting health
+     * @param damage attack strength
+     * @param boss whether this is a boss
+     */
+    public Enemy(String name,int hp,int damage,boolean boss) {
         if(name==null||name.isBlank()||hp<=0||damage<0) throw new IllegalArgumentException("Invalid enemy stats");
         this.name=name;
         maxHealth=hp;
         health=hp;
         this.damage=damage;
+        this.boss=boss;
     }
 
     /** takes dmg after block
@@ -96,6 +106,10 @@ public class Enemy {
      */
     public int getMaxHealth() { return maxHealth; }
 
+    /** gets remaining persistent enemy shield */
+    public int getBlock() { return block; }
+    /** checks boss aggression for ai scoring */
+    public boolean isBoss() { return boss; }
     /** instantly defeats enemy for testing */
     public void debugDefeat() { health=0; }
 

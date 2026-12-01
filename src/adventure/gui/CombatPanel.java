@@ -21,7 +21,7 @@ public class CombatPanel extends JPanel {
     /** status bars */
     private JProgressBar hp,ap,resource,enemyHp; //live stats
     /** combat messages */
-    private JLabel blockText,intentText,output; //live labels
+    private JLabel blockText,intentText,enemyBlockText,output; //live labels
     /** ability controls */
     private JButton[] skills; //class actions
     /** turn control */
@@ -129,6 +129,11 @@ public class CombatPanel extends JPanel {
             intentText.setAlignmentX(Component.LEFT_ALIGNMENT);
             stats.add(Box.createVerticalStrut(6));
             stats.add(intentText);
+            enemyBlockText=new JLabel(); //remaining enemy shield
+            enemyBlockText.setForeground(Color.WHITE);
+            enemyBlockText.setAlignmentX(Component.LEFT_ALIGNMENT);
+            stats.add(Box.createVerticalStrut(6));
+            stats.add(enemyBlockText);
         }
         SpritePanel art=player?makeHeroSprite():makeEnemySprite(); //animated fighter
         if(player) heroArt=art;
@@ -267,7 +272,7 @@ public class CombatPanel extends JPanel {
     /** builds responsive battle arena and centered card row */
     private void buildScreen() {
         removeAll();
-        heading=new JLabel(zone+"  |  COMBAT",SwingConstants.CENTER); //stage caption
+        heading=new JLabel(zone+"  |  COMBAT"+(battle.isIntelligentEnemy()?"  |  AI":""),SwingConstants.CENTER); //stage caption
         heading.setFont(new Font("SansSerif",Font.BOLD,23));
         heading.setForeground(Color.WHITE);
         add(heading,BorderLayout.NORTH);
@@ -328,6 +333,7 @@ public class CombatPanel extends JPanel {
         setBar(enemyHp,enemy.getHealth(),enemy.getMaxHealth(),"HP");
         blockText.setText("Block: "+battle.getBlock());
         intentText.setText("Intent: "+battle.getEnemyIntent());
+        enemyBlockText.setText("Block: "+enemy.getBlock());
         output.setText(message);
         Ability[] abilities=hero.getAbilities(); //current costs
         for(int i=0;i<skills.length;i++) {
@@ -383,7 +389,7 @@ public class CombatPanel extends JPanel {
     private void endTurn() {
         if(animating||battle.isOver()) return;
         int beforeHP=battle.getPlayer().getHealth(); //hp before turn
-        boolean attacked=battle.getEnemy().willAttack(); //backend intent before acting
+        boolean attacked=battle.enemyWillAttack(); //locked intent matches actual ai action
         String result=battle.endTurn(); //backend turn logic
         animating=true;
         updateStats(result);

@@ -3,3 +3,5 @@ out/
 *.class
 #third-party assets
 /assets/
+#test logs, evidence files saved for proof of extra credit
+/logs/

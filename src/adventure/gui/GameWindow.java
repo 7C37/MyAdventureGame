@@ -24,6 +24,8 @@ public class GameWindow extends JFrame {
     private final JPanel runPanel=plainPanel(); //active run container
     /** testing option */
     private boolean testingCards; //false by default
+    /** optional utility-based enemy decision making */
+    private boolean intelligentEnemies; //legacy cycle by default
 
     /** builds the phase 2 window */
     public GameWindow() {
@@ -39,7 +41,7 @@ public class GameWindow extends JFrame {
         setContentPane(pages);
         cards.show(pages,"menu");
         addWindowListener(new WindowAdapter() {
-            /** starts audio and closes clips when exiting */
+            /** starts audio after opening and closes clips when exiting */
             @Override public void windowOpened(WindowEvent e) { SoundManager.playMusic("exploration"); }
             @Override public void windowClosed(WindowEvent e) { SoundManager.shutdown(); }
         });
@@ -96,23 +98,23 @@ public class GameWindow extends JFrame {
     private void space(JPanel group) {
         group.add(Box.createVerticalStrut(18));
     }
-    /** scales menus at different window sizes
+    /** scales menus at different window sizes without stretching artwork
      * @param screen owning screen
      * @param group stacked controls
      */
     private void responsiveMenu(JPanel screen,JPanel group) {
         screen.addComponentListener(new ComponentAdapter() {
-            /** updates menu when window is resized */
+            /** updates visible menu when the window is resized */
             @Override public void componentResized(ComponentEvent e) { resizeMenu(screen,group); }
         });
     }
-    /** sizes menu controls
+    /** sizes a menu around its controls
      * @param screen screen dimensions
      * @param group menu controls
      */
     private void resizeMenu(JPanel screen,JPanel group) {
         if(screen.getWidth()<100||screen.getHeight()<100) return;
-        double scale=Math.max(1,Math.min(1.65,Math.min(screen.getWidth()/1100.0,screen.getHeight()/700.0))); //menu scale
+        double scale=Math.max(1,Math.min(1.65,Math.min(screen.getWidth()/1100.0,screen.getHeight()/700.0))); //shared menu scale
         int pad=(int)Math.round(24*scale),side=(int)Math.round(36*scale); //scaled padding
         int width=(int)Math.round(310*scale),height=(int)Math.round(45*scale); //button sizes
         group.setBorder(BorderFactory.createEmptyBorder(pad,side,pad,side));
@@ -122,7 +124,7 @@ public class GameWindow extends JFrame {
                 label.setFont(label.getFont().deriveFont((float)(base*scale)));
             } else if(c instanceof JButton button) {
                 button.setFont(button.getFont().deriveFont((float)(17*scale)));
-                Dimension d=new Dimension(width,height);
+                Dimension d=new Dimension(width,height); //shared control dimensions
                 button.setPreferredSize(d);
                 button.setMaximumSize(d);
             } else if(c instanceof JCheckBox toggle) {
@@ -132,7 +134,7 @@ public class GameWindow extends JFrame {
         group.revalidate();
         group.repaint();
     }
-    /** builds main menu with background
+    /** builds main menu w/ background
      * @return main menu panel
      */
     private JPanel menuPanel() {
@@ -149,10 +151,10 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("Exit",()->dispose()));
         panel.add(group);
-        responsiveMenu(panel,group);
+        responsiveMenu(panel,group); //scale centered menu
         return panel;
     }
-    /** builds testing and audio options
+    /** builds testing options
      * @return options screen
      */
     private JPanel optionsPanel() {
@@ -166,6 +168,16 @@ public class GameWindow extends JFrame {
         toggle.setAlignmentX(Component.CENTER_ALIGNMENT);
         toggle.addActionListener(e->testingCards=toggle.isSelected());
         group.add(toggle);
+        space(group);
+        JCheckBox ai=new JCheckBox("Enable intelligent enemy AI (new games)",intelligentEnemies); //extra credit
+        ai.setBackground(group.getBackground());
+        ai.setForeground(Color.WHITE);
+        ai.setAlignmentX(Component.CENTER_ALIGNMENT);
+        ai.addActionListener(e->{
+            intelligentEnemies=ai.isSelected();
+            adventure.util.GameLogger.info("OPTION intelligentEnemyAI="+intelligentEnemies);
+        });
+        group.add(ai);
         space(group);
         JCheckBox music=new JCheckBox("Enable music",SoundManager.isMusicEnabled()); //music setting
         music.setBackground(group.getBackground());
@@ -183,7 +195,7 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
-        responsiveMenu(panel,group);
+        responsiveMenu(panel,group); //scale centered menu
         return panel;
     }
     /** builds character selection
@@ -202,10 +214,10 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
-        responsiveMenu(panel,group);
+        responsiveMenu(panel,group); //scale centered menu
         return panel;
     }
-    /** returns to main menu and restores exploration music */
+    /** returns to the main menu and restores exploration music */
     private void returnToMenu() {
         SoundManager.playMusic("exploration");
         cards.show(pages,"menu");
@@ -214,7 +226,7 @@ public class GameWindow extends JFrame {
      * @param hero chosen character
      */
     private void startRun(GameCharacter hero) {
-        game=new AdventureGame(hero); //phase 1 backend
+        game=new AdventureGame(hero,intelligentEnemies); //new runs use selected ai mode
         runPanel.removeAll();
         runPanel.setLayout(new BorderLayout());
         runPanel.add(new AdventurePanel(game,this::returnToMenu,testingCards),BorderLayout.CENTER);
@@ -246,7 +258,7 @@ public class GameWindow extends JFrame {
             super.paintComponent(g);
             if(art==null) return;
             double scale=Math.max(getWidth()/(double)art.getWidth(),getHeight()/(double)art.getHeight()); //cover screen
-            int w=(int)(art.getWidth()*scale),h=(int)(art.getHeight()*scale);
+            int w=(int)(art.getWidth()*scale),h=(int)(art.getHeight()*scale); //scaled size
             g.drawImage(art,(getWidth()-w)/2,(getHeight()-h)/2,w,h,null);
         }
     }

@@ -8,11 +8,14 @@ import adventure.world.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import adventure.util.GameLogger;
 
 /** handles stage progression, persistent shop stock, gold, and gear */
 public class AdventureGame {
     /** selected class */
     private final GameCharacter player; //current hero
+    /** enemy decision setting for this run */
+    private final boolean intelligentEnemies; //selected from main menu
     /** owned equipment */
     private final Inventory inventory=new Inventory(); //bag and worn gear
     /** run random generator */
@@ -39,10 +42,17 @@ public class AdventureGame {
     /** creates a run
      * @param player chosen hero
      */
-    public AdventureGame(GameCharacter player) {
+    public AdventureGame(GameCharacter player) { this(player,false); }
+    /** creates a run using the selected enemy strategy
+     * @param player chosen hero
+     * @param intelligentEnemies enables utility-based enemy decisions
+     */
+    public AdventureGame(GameCharacter player,boolean intelligentEnemies) {
         if(player==null||!player.isAlive()) throw new IllegalArgumentException("Invalid character");
         this.player=player;
+        this.intelligentEnemies=intelligentEnemies;
         enchants=new CardEnchantments(player.getMaxResource());
+        GameLogger.info("RUN start hero="+player.getName()+" intelligentAI="+intelligentEnemies);
     }
     /** gets available nodes */
     public NodeType[] getOptions() { return stage.getOptions(row); }
@@ -51,19 +61,27 @@ public class AdventureGame {
      * @return result message
      */
     public String chooseNode(int choice) {
-        if(finished||combat!=null||shopping||!offers.isEmpty()) return "Finish your enchant reward first.";
+        if(finished||combat!=null||shopping||!offers.isEmpty()) {
+            GameLogger.warn("NODE rejected: run busy or reward pending");
+            return "Finish your enchant reward first.";
+        }
         NodeType[] choices=getOptions(); //available paths
-        if(choice<1||choice>choices.length) return "Invalid node. Try again.";
+        if(choice<1||choice>choices.length) {
+            GameLogger.warn("NODE rejected: invalid choice="+choice);
+            return "Invalid node. Try again.";
+        }
         NodeType type=choices[choice-1]; //selected path
+        GameLogger.info("NODE selected stage="+stage.getNumber()+" row="+row+" type="+type);
         switch(type) {
             case ENEMY,ELITE,BOSS -> {
                 encounter=type;
-                combat=new Combat(player,stage.createEnemy(type),enchants,gold);
+                combat=new Combat(player,stage.createEnemy(type),enchants,gold,intelligentEnemies);
                 return "Encounter: "+combat.getEnemy().getName()+"!";
             }
             case TREASURE -> {
                 int found=player.goldReward(20+stage.getNumber()*10); //gold-find items
                 gold+=found;
+                GameLogger.info("TREASURE gold="+found+" balance="+gold);
                 row++;
                 return "You found "+found+" gold.";
             }
@@ -77,6 +95,7 @@ public class AdventureGame {
                 shopping=true;
                 shopStock.clear();
                 shopStock.addAll(EquipmentFactory.shop(stage.getNumber(),random)); //roll only once per visit
+                GameLogger.info("SHOP opened stage="+stage.getNumber()+" items="+shopStock.size());
                 return "Shopkeeper: buy supplies or equipment.";
             }
         }
@@ -90,22 +109,33 @@ public class AdventureGame {
      */
     public String buyGear(int index) {
         if(!shopping) return "You are not in a shop.";
-        if(index<0||index>=shopStock.size()) return "Invalid shop item.";
+        if(index<0||index>=shopStock.size()) {
+            GameLogger.warn("PURCHASE rejected: invalid item index="+index);
+            return "Invalid shop item.";
+        }
         Equipment item=shopStock.get(index); //chosen stock
-        if(gold<item.getPrice()) return "Not enough gold.";
+        if(gold<item.getPrice()) {
+            GameLogger.warn("PURCHASE rejected: insufficient gold for "+item.getName()+" price="+item.getPrice()+" balance="+gold);
+            return "Not enough gold.";
+        }
         gold-=item.getPrice();
         inventory.add(item);
         shopStock.remove(index); //no duplicate purchases
+        GameLogger.info("PURCHASE gear="+item.getName()+" price="+item.getPrice()+" remainingGold="+gold);
         return "Purchased "+item.getName()+" for "+item.getPrice()+" gold. Open inventory to equip it.";
     }
     /** buys healing without charging on failure */
     public String buySupplies() {
         if(!shopping) return "You are not in a shop.";
-        if(gold<15) return "Not enough gold.";
+        if(gold<15) {
+            GameLogger.warn("PURCHASE rejected: insufficient gold for healing");
+            return "Not enough gold.";
+        }
         if(player.getHealth()==player.getMaxHealth()) return "Health is already full.";
         int before=player.getHealth(); //prior health
         gold-=15;
         player.heal(25);
+        GameLogger.info("PURCHASE healing spent=15 healed="+(player.getHealth()-before));
         return "Spent 15 gold and restored "+(player.getHealth()-before)+" HP.";
     }
     /** exits shop and advances stage path */
@@ -114,6 +144,7 @@ public class AdventureGame {
         shopping=false;
         shopStock.clear();
         row++;
+        GameLogger.info("SHOP closed row="+row);
         return "You leave the shop.";
     }
     /** equips bag item outside battle
@@ -122,7 +153,9 @@ public class AdventureGame {
      */
     public String equipItem(int index) {
         if(combat!=null||shopping||finished) return "Manage equipment from the map.";
-        return inventory.equip(index,player);
+        String result=inventory.equip(index,player); //equip outcome
+        GameLogger.info("EQUIPMENT "+result);
+        return result;
     }
     /** removes item outside battle
      * @param slot slot index
@@ -130,7 +163,9 @@ public class AdventureGame {
      */
     public String unequipItem(int slot) {
         if(combat!=null||shopping||finished) return "Manage equipment from the map.";
-        return inventory.unequip(slot,player);
+        String result=inventory.unequip(slot,player); //unequip outcome
+        GameLogger.info("EQUIPMENT "+result);
+        return result;
     }
     /** resolves battle and grants gold/elite loot
      * @return win/loss message
@@ -140,11 +175,13 @@ public class AdventureGame {
         combat=null;
         if(!player.isAlive()) {
             finished=true;
+            GameLogger.info("RUN defeated stage="+stage.getNumber()+" enemy="+encounter);
             return "Defeat! Your adventure ends in "+stage.getName()+".";
         }
         int base=(encounter==NodeType.ELITE?35:encounter==NodeType.BOSS?45:15)+stage.getNumber()*5; //base gold
         int reward=player.goldReward(base); //gold bonuses apply to rewards
         gold+=reward;
+        GameLogger.info("COMBAT victory stage="+stage.getNumber()+" encounter="+encounter+" gold="+reward);
         offers=EnchantFactory.offer(encounter,random,enchants,player.getAbilities()); //one reward per victory
         selectedOffer=-1;
         String extra=""; //elite loot details
@@ -158,6 +195,7 @@ public class AdventureGame {
             if(stage.getNumber()==3) {
                 won=true;
                 finished=true;
+                GameLogger.info("RUN completed all stages hero="+player.getName());
                 return "Victory! You defeated the Undead King and completed the adventure! +"+reward+" gold.";
             }
             String cleared=stage.getName(); //completed zone
@@ -181,6 +219,7 @@ public class AdventureGame {
     public String selectEnchant(int index) {
         if(index<0||index>=offers.size()) return "Invalid enchant choice.";
         selectedOffer=index;
+        GameLogger.info("ENCHANT selected="+offers.get(index).name()+" rarity="+offers.get(index).rarity());
         return "Select a card for "+offers.get(index).name()+".";
     }
     /** returns to reward choices before binding */
@@ -204,6 +243,7 @@ public class AdventureGame {
         if(!canBindSelected(cardIndex)) return "That card cannot accept this enchant.";
         Enchantment chosen=offers.get(selectedOffer); //permanent reward
         enchants.bind(cardIndex,player.getAbilities()[cardIndex],chosen);
+        GameLogger.info("ENCHANT bound="+chosen.name()+" rarity="+chosen.rarity()+" card="+player.getAbilities()[cardIndex].name());
         offers=List.of();
         selectedOffer=-1;
         return "Added "+chosen.name()+" to "+player.getAbilities()[cardIndex].name()+".";
@@ -212,6 +252,7 @@ public class AdventureGame {
     public String skipEnchant() {
         offers=List.of();
         selectedOffer=-1;
+        GameLogger.info("ENCHANT reward skipped");
         return "Skipped the enchant reward.";
     }
     /** accessors */
@@ -233,6 +274,7 @@ public class AdventureGame {
     /** checks victory */
     public boolean hasWon() { return won; }
 }
+
 
 
 

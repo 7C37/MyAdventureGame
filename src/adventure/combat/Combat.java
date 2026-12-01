@@ -3,6 +3,7 @@ import adventure.characters.*;
 import adventure.enchants.CardEnchantments;
 import adventure.enchants.CardEnchantments.Values;
 import java.util.Arrays;
+import adventure.util.GameLogger;
 
 /** applies player skills, card enchants, equipment, and enemy intents */
 public class Combat {
@@ -14,7 +15,10 @@ public class Combat {
     /** current turn status */
     private final boolean[] used=new boolean[4]; //once-per-turn free cards
     private boolean lastPlayed; //reports success even if no ap spent
-    private int block; //temporary shield
+    private int block; //persistent shield, consumed by enemy hits
+    /** enemy intent is chosen once per player turn */
+    private final boolean intelligentEnemy; //user option
+    private boolean plannedAttack; //locked attack/defend action
     /** creates combat without saved enchantments
      * @param player current hero
      * @param enemy active foe
@@ -27,12 +31,25 @@ public class Combat {
      * @param goldSaved current gold for golden strike
      */
     public Combat(GameCharacter player,Enemy enemy,CardEnchantments enchants,int goldSaved) {
+        this(player,enemy,enchants,goldSaved,false);
+    }
+    /** starts a fight with the selected enemy ai option
+     * @param player active hero
+     * @param enemy active foe
+     * @param enchants permanent card effects
+     * @param goldSaved gold held at battle start
+     * @param intelligentEnemy enables utility-based decisions
+     */
+    public Combat(GameCharacter player,Enemy enemy,CardEnchantments enchants,int goldSaved,boolean intelligentEnemy) {
         if(player==null||enemy==null||enchants==null) throw new IllegalArgumentException("Missing combat data");
         this.player=player;
         this.enemy=enemy;
         this.enchants=enchants;
         this.goldSaved=Math.max(0,goldSaved);
+        this.intelligentEnemy=intelligentEnemy;
         player.resetAP();
+        GameLogger.info("COMBAT start hero="+player.getName()+" enemy="+enemy.getName()+" ai="+intelligentEnemy);
+        planEnemyIntent(); //visible intent stays locked for this turn
     }
     /** gets current player */
     public GameCharacter getPlayer() { return player; }
@@ -68,11 +85,31 @@ public class Combat {
     }
     /** checks last play success, including zero-ap cards */
     public boolean wasLastAbilityPlayed() { return lastPlayed; }
+    /** returns the action actually planned for the next enemy turn */
+    public boolean enemyWillAttack() { return plannedAttack; }
+    /** reports whether the optional ai is enabled for this fight */
+    public boolean isIntelligentEnemy() { return intelligentEnemy; }
+    /** chooses the next intent once, logging its utility scores when ai is enabled */
+    private void planEnemyIntent() {
+        if(!intelligentEnemy) {
+            plannedAttack=enemy.willAttack(); //original attack/attack/defend cycle
+            return;
+        }
+        try {
+            EnemyAI.Decision choice=EnemyAI.choose(enemy,player,block); //utility scores
+            plannedAttack=choice.attack();
+            GameLogger.info("AI enemy="+enemy.getName()+" attackScore="+choice.attackScore()+" defendScore="+choice.defendScore()
+                +" selected="+(plannedAttack?"ATTACK":"DEFEND")+" reason="+choice.reason()+" heroBlock="+block);
+        } catch(RuntimeException error) {
+            plannedAttack=enemy.willAttack(); //safe fallback to original enemy pattern
+            GameLogger.error("AI failed; using fixed enemy intent for "+enemy.getName(),error);
+        }
+    }
     /** previews the next enemy hit after block and equipment
      * @return exact projected hit, or defense intent
      */
     public String getEnemyIntent() {
-        if(!enemy.willAttack()) return "Block +8";
+        if(!plannedAttack) return "Block +8";
         int raw=enemy.getDamage(); //unmodified attack
         int absorbed=Math.min(raw,block); //current shield absorbs first
         int exposed=raw-absorbed; //damage reaching armor
@@ -93,7 +130,10 @@ public class Combat {
     public String playAbility(int index) {
         lastPlayed=false;
         String invalid=cannotPlay(index); //cost and turn restrictions
-        if(invalid!=null) return invalid;
+        if(invalid!=null) {
+            GameLogger.warn("ABILITY rejected hero="+player.getName()+" slot="+index+" reason="+invalid);
+            return invalid;
+        }
         Ability skill=player.getAbilities()[index]; //base skill
         Values value=cardValues(index); //enchanted skill
         player.spendAP(value.ap()); //cost paid once, not per repeated cast
@@ -123,6 +163,7 @@ public class Combat {
         if(totalBlock>0) result+=" Gains "+totalBlock+" block.";
         if(totalHeal>0) result+=" Heals "+totalHeal+" HP.";
         if(totalGain>0) result+=" Gains "+totalGain+" "+player.getResourceName()+".";
+        GameLogger.info("ABILITY "+result+" apRemaining="+player.getAP()+" heroBlock="+block+" enemyHP="+enemy.getHealth());
         return result;
     }
     /** resolves enemy action and refreshes the new turn
@@ -131,20 +172,23 @@ public class Combat {
     public String endTurn() {
         if(isOver()) return "Battle already ended.";
         String result; //enemy action log
-        if(enemy.willAttack()) {
-            int exposed=Math.max(0,enemy.getDamage()-block); //damage after shield
+        if(plannedAttack) {
+            int absorbed=Math.min(enemy.getDamage(),block); //shield consumed by attack
+            block-=absorbed; //retain unused player block between turns
+            int exposed=enemy.getDamage()-absorbed; //damage reaching equipment
             int taken=player.receiveDamage(exposed); //gear mitigation exactly once
-            result=enemy.getName()+" attacks for "+taken+" HP after block and equipment.";
+            result=enemy.getName()+" attacks for "+taken+" HP ("+absorbed+" blocked).";
         } else {
-            enemy.addBlock(8);
+            enemy.addBlock(8); //enemy shield already persists until damaged
             result=enemy.getName()+" gains 8 block.";
         }
-        block=0;
+        GameLogger.info("ENEMY "+result+" heroHP="+player.getHealth()+" heroBlock="+block+" enemyBlock="+enemy.getBlock());
         if(player.isAlive()) {
             player.resetAP();
             Arrays.fill(used,false); //reset free-card lock each turn
             enemy.nextTurn();
-        }
+            planEnemyIntent(); //evaluate after the enemy acts, before player chooses cards
+        } else GameLogger.info("COMBAT defeat hero="+player.getName()+" enemy="+enemy.getName());
         return result;
     }
     /** forces victory or defeat for testing
@@ -155,8 +199,7 @@ public class Combat {
         if(isOver()) return "Battle already finished.";
         if(killEnemy) enemy.debugDefeat();
         else player.debugDefeat();
+        GameLogger.info("DEBUG result="+(killEnemy?"enemy defeated":"hero defeated"));
         return killEnemy?"Test: enemy defeated.":"Test: player defeated.";
     }
 }
-
-

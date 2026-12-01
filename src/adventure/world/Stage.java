@@ -68,7 +68,7 @@ public class Stage {
                 yield new Enemy(foe,26+12*number,4+2*number);
             }
             case ELITE -> new Enemy(elite,40+15*number,5+3*number);
-            case BOSS -> new Enemy(boss,60+25*number,7+3*number);
+            case BOSS -> new Enemy(boss,60+25*number,7+3*number,true);
             default -> throw new IllegalArgumentException("Not a combat node");
         };
     }
