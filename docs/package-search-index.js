@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"adventure.characters"},{"l":"adventure.combat"},{"l":"adventure.console"},{"l":"adventure.game"},{"l":"adventure.items"},{"l":"adventure.world"},{"l":"All Packages","u":"allpackages-index.html"}];updateSearchResults();
+packageSearchIndex = [{"l":"adventure.characters"},{"l":"adventure.combat"},{"l":"adventure.console"},{"l":"adventure.enchants"},{"l":"adventure.game"},{"l":"adventure.gui"},{"l":"adventure.items"},{"l":"adventure.util"},{"l":"adventure.world"},{"l":"All Packages","u":"allpackages-index.html"}];updateSearchResults();

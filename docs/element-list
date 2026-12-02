@@ -1,6 +1,9 @@
 adventure.characters
 adventure.combat
 adventure.console
+adventure.enchants
 adventure.game
+adventure.gui
 adventure.items
+adventure.util
 adventure.world

@@ -1,0 +1,162 @@
+MY ADVENTURE GAME - OPTIONAL THIRD-PARTY ASSET CREDITS
+CS 3354 Phase 2 | December 2026
+
+This project has two presentations. Text mode uses Java Swing-drawn interface
+components and does not require the third-party files listed below.
+Illustrated mode optionally uses externally created sprite art, backgrounds,
+UI icons, music, and sound effects. The creators retain their rights.
+
+The public source repository does not contain the third-party asset files.
+These URLs are attribution and original-download references; downloading the
+packs alone will NOT recreate the curated/renamed assets/ directory expected
+by the game. Consult each creator's page/license before distributing media.
+
+CHARACTER SPRITES
+
+1. JumpButton - Girl Knight Character Asset
+   Source: https://jumpbutton.itch.io/girlknightasset
+   Used: Warrior idle, attack, hurt, defend/shield, and death animations.
+   Local examples: assets/images/characters/WarriorIdle.png,
+                   WarriorAttack.png, WarriorDefend.png, etc.
+   Changes: Original animated strips selected and renamed for the game.
+   License notes: Creator allows personal/commercial use and modification;
+   commercial use requires credit. The page also states restrictions on
+   reselling and AI-related uses. Consult the source terms before reuse.
+
+2. Tiny Tileset - Top-Down Heroes LITE (Free Knight & Rogue)
+   Source: https://tinytileset.itch.io/top-down-heroes-free
+   Used: Rogue idle, attack, hurt, defend, and death animations.
+   Local examples: assets/images/characters/RogueIdle.png,
+                   RogueAttack.png, RogueDefend.png, etc.
+   Changes: Source animation strips selected/renamed for the game.
+   License notes: Free personal/commercial game use; modification allowed;
+   do not redistribute the sprites as an independent asset pack.
+
+3. 9E0 - Witches Pack
+   Source: https://9e0.itch.io/witches-pack
+   Used: Blue Witch as the game's Wizard (idle, casting, hurt, death).
+   Local examples: assets/images/characters/WizardIdle.png,
+                   WizardCast.png, WizardHurt.png, WizardDeath.png.
+   Changes: Source frames selected, sometimes limited, and renamed.
+   License notes: Use and modification in projects permitted; individual
+   asset resale is not permitted. See the author's original page.
+
+ENEMIES, ITEM ICONS, AND COMBAT CARDS
+
+4. Michel Clauwaert - Monsters & Creatures: Free 16x16 RPG Enemy & Boss Pack
+   Source: https://michelclauwaertgmailcom.itch.io/monsters-creatures-free-16x16-top-down-rpg-enemy-boss-pack
+   Used: Normal enemies, elites, and bosses throughout all three stages.
+   Local paths: assets/images/enemies/MonstersCreatures/... and
+                assets/images/enemies/EnemyIdle.png, EnemyAttack.png, etc.
+   Changes: Bat strips were renamed, while many other enemy strips retain
+   their original nested paths. Boss artwork maps to in-game enemy names.
+   License notes: Use/modification in games allowed; redistribution of raw
+   original or modified asset files is prohibited. Creator discloses
+   AI-assisted asset production on the source page.
+
+5. Glionox - Items pack (x16)
+   Source: https://glionox.itch.io/items16
+   Used: Item art for helmets, armor, leggings, and rings in the shop
+   and equipment inventory (16 selected numbered PNGs).
+   Local examples: assets/images/items/item201.png, item241.png,
+                   item571.png, item596.png.
+   Changes: Selected original icons are scaled at runtime for display.
+   License notes: Consult the original pack page and any bundled license
+   before redistributing these image files.
+
+6. jfranciPX - Free Pixel Art Ability / Power Icons 16x16 (90+)
+   Source: https://jfranci-px.itch.io/small-ability-icons
+   Used: Attack, defense, magic, enchantment, and test card icons.
+   Local examples: assets/images/ui/cards/icons/Red13.png,
+                   Green3.png, Purple11.png, White14.png.
+   Changes: Selected icons placed in the game's card icon folder and
+   enlarged for display at runtime.
+   License notes: Commercial/project use and modification permitted;
+   redistribution of the icons as standalone assets is restricted.
+
+7. reodesuxz - Free Card Game Frames & Icons (72 assets)
+   Source: https://reodesuxz.itch.io/free-card-game-frames-icons
+   Used: Combat-card frame and numbered AP cost gems.
+   Local examples: assets/images/ui/cards/frames/frame_fullart_common.png,
+                   assets/images/ui/cards/cost_gems/cost_1.png.
+   Changes: Selected files placed under the game's card UI directories.
+   License notes: Free personal/commercial project use, attribution
+   appreciated, standalone redistribution prohibited.
+
+BACKGROUNDS
+
+8. Blueberry Assets - Dungeon Depths Backgrounds: Free Sample
+   Source: https://blueberry-assets.itch.io/dungeon-depths-backgrounds-free
+   Used: Main menu and Underground cave background.
+   Local files: assets/images/backgrounds/MainMenu.png,
+                assets/images/backgrounds/Cave.png.
+   Changes: Selected backgrounds were renamed, scaled/cropped at runtime.
+   License notes: Creator permits commercial projects without mandatory
+   attribution; credited here regardless.
+
+9. SlashDashGamesStudio - Parallax Forest Background
+   Source: https://slashdashgamesstudio.itch.io/forest-background
+   Pixel artwork credited by distributor to seetyaji.
+   Used: Background for The Underground Forest (stage 2).
+   Local files: assets/images/backgrounds/TheForestPieces/1.png through 4.png.
+   Changes: Original layered background is composed and scaled at runtime.
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+   License link: https://creativecommons.org/licenses/by/4.0/
+
+10. Haiji_000 - Dark Fantasy Dungeon Loops: Free Torchlit Corridor
+    Source: https://haiji-000.itch.io/dark-fantasy-dungeon-loops-free-torchlit-corridor
+    Used: The Tomb (stage 3) background.
+    Local file: assets/images/backgrounds/TheTomb1280x.png.
+    Changes: Source image selected/renamed and scaled at runtime.
+    License notes: The creator's Single-Entity Commercial Asset License
+    allows use in projects but forbids redistribution of source files;
+    check the full license for any reuse. The creator discloses AI-assisted
+    background production on the source page.
+
+AUDIO
+
+11. Helton Yan - FREE Pixel Combat SFX
+    Source: https://heltonyan.itch.io/pixelcombat
+    Used: Sixteen interface, combat, equipment, purchase, and movement SFX.
+    Local directory: assets/audio/sfx/
+    Runtime filenames:
+      Blackhole.wav, Block.wav, CantDoSomething.wav, ClickSound.wav,
+      EnemyDefeat.wav, EnemyHitYou.wav, EquipOff.wav, EquipOn.wav,
+      Fireball.wav, gotHit.wav, Heal.wav, LightningStrike.wav,
+      Melee.wav, PlayerDeath.wav, PurchaseItem.wav, ZoneMovement.wav.
+    Changes: Individual sounds were selected from the source collection,
+    assigned game-specific filenames, and converted to 16-bit, 44.1 kHz
+    PCM WAV for Java audio playback. The exact original file identities
+    were not preserved and cannot be reliably mapped to these names.
+    License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+    License link: https://creativecommons.org/licenses/by/4.0/
+
+12. TheoJT - "Fantasy Classical Themes"
+    Source: https://freesound.org/s/511311/
+    Used: Exploration/menu music.
+    Local file: assets/audio/music/exploration.wav.
+    Changes: Trimmed to begin approximately 49 seconds into the source
+    recording and converted from MP3 to 16-bit, 44.1 kHz PCM WAV.
+    License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+    License link: https://creativecommons.org/licenses/by/4.0/
+
+13. frankum - "Tension orchestra chords."
+    Source: https://freesound.org/s/320498/
+    Used: Combat music.
+    Local file: assets/audio/music/battle.wav.
+    Changes: Full original MP3 converted to 16-bit, 44.1 kHz PCM WAV.
+    License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+    License link: https://creativecommons.org/licenses/by/4.0/
+
+GENERAL NOTES
+
+- Credit and license links are provided whether or not the original creator
+  required attribution.
+- Third-party art/audio is not included with the public source repository.
+  The game runs in text mode without any external art/audio downloads.
+- Files from original packs were curated and in several cases renamed or
+  converted. Original download links are NOT exact installation instructions.
+- Text-mode graphics and interface controls are drawn in the application's
+  Java Swing code, without these third-party image/sound files.
+- Licenses and source pages can change. Refer to the creator's current
+  permission terms before publishing a media-complete build.
