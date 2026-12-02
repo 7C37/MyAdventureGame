@@ -43,11 +43,13 @@ public class Warrior extends GameCharacter {
     public Ability[] getAbilities() {
         return new Ability[]{
             new Ability("Light Attack",1,0,7,0,0,20),
-            new Ability("Defend",1,0,0,9,0,12),
-            new Ability("Cleave",2,40,16,0,0,0),
-            new Ability("Sunder",3,100,45,0,0,0)
+            new Ability("Defend",1,0,0,11,0,12),
+            new Ability("Cleave",2,40,30,0,0,0),
+            new Ability("Sunder",3,100,56,0,0,0)
         };
     }
 
 }
+
+
 

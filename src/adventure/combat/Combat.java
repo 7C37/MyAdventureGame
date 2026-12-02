@@ -109,7 +109,7 @@ public class Combat {
      * @return exact projected hit, or defense intent
      */
     public String getEnemyIntent() {
-        if(!plannedAttack) return "Block +8";
+        if(!plannedAttack) return "Block +"+enemy.getBlockGain();
         int raw=enemy.getDamage(); //unmodified attack
         int absorbed=Math.min(raw,block); //current shield absorbs first
         int exposed=raw-absorbed; //damage reaching armor
@@ -179,8 +179,9 @@ public class Combat {
             int taken=player.receiveDamage(exposed); //gear mitigation exactly once
             result=enemy.getName()+" attacks for "+taken+" HP ("+absorbed+" blocked).";
         } else {
-            enemy.addBlock(8); //enemy shield already persists until damaged
-            result=enemy.getName()+" gains 8 block.";
+            int gained=enemy.getBlockGain(); //scales alongside attack every two turns
+            enemy.addBlock(gained); //persistent shield until consumed
+            result=enemy.getName()+" gains "+gained+" block.";
         }
         GameLogger.info("ENEMY "+result+" heroHP="+player.getHealth()+" heroBlock="+block+" enemyBlock="+enemy.getBlock());
         if(player.isAlive()) {
@@ -203,3 +204,6 @@ public class Combat {
         return killEnemy?"Test: enemy defeated.":"Test: player defeated.";
     }
 }
+
+
+

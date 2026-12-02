@@ -7,7 +7,9 @@ public class Enemy {
     /** max hp */
     private final int maxHealth; //health cap
     /** base attack */
-    private final int damage; //attack dmg
+    private final int damage; //initial attack strength
+    /** base defensive intent */
+    private final int baseBlockGain; //zone-specific starting block
     /** whether this enemy is a boss */
     private final boolean boss; //affects ai aggression
     /** current hp */
@@ -22,19 +24,28 @@ public class Enemy {
      * @param hp starting hp
      * @param damage attack dmg
      */
-    public Enemy(String name,int hp,int damage) { this(name,hp,damage,false); }
+    public Enemy(String name,int hp,int damage) { this(name,hp,damage,16,false); }
     /** creates enemy with optional boss behavior
      * @param name enemy name
      * @param hp starting health
      * @param damage attack strength
      * @param boss whether this is a boss
      */
-    public Enemy(String name,int hp,int damage,boolean boss) {
-        if(name==null||name.isBlank()||hp<=0||damage<0) throw new IllegalArgumentException("Invalid enemy stats");
+    public Enemy(String name,int hp,int damage,boolean boss) { this(name,hp,damage,16,boss); }
+    /** creates enemy with zone-specific base block
+     * @param name enemy name
+     * @param hp starting health
+     * @param damage starting attack damage
+     * @param baseBlockGain starting defensive intent
+     * @param boss whether this is a boss
+     */
+    public Enemy(String name,int hp,int damage,int baseBlockGain,boolean boss) {
+        if(name==null||name.isBlank()||hp<=0||damage<0||baseBlockGain<0) throw new IllegalArgumentException("Invalid enemy stats");
         this.name=name;
         maxHealth=hp;
         health=hp;
         this.damage=damage;
+        this.baseBlockGain=baseBlockGain;
         this.boss=boss;
     }
 
@@ -67,11 +78,16 @@ public class Enemy {
      * @return intent label
      */
     public String getIntent() {
-        return willAttack()?"Attack ("+damage+" dmg)":"Defend (+8 block)";
+        return willAttack()?"Attack ("+getDamage()+" dmg)":"Defend (+"+getBlockGain()+" block)";
     }
-
-    /** advances enemy intent */
+    /** advances enemy intent and its scaling every second turn */
     public void nextTurn() { turn++; }
+    /** gets the current enemy turn */
+    public int getTurn() { return turn; }
+    /** increases attack and shield strength after every two turns */
+    private int growth() { return ((turn-1)/2)*2; }
+    /** gets current defense gain for a defend intent */
+    public int getBlockGain() { return baseBlockGain+growth(); }
 
     /** checks enemy survival
      * @return true if alive
@@ -83,10 +99,10 @@ public class Enemy {
      */
     public String getName() { return name; }
 
-    /** gets attack power
-     * @return base dmg
+    /** gets attack power including fight duration scaling
+     * @return current damage
      */
-    public int getDamage() { return damage; }
+    public int getDamage() { return damage+growth(); }
 
     /** shows enemy status
      * @return health and block

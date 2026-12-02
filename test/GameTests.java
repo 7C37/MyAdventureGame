@@ -78,6 +78,77 @@ public final class GameTests {
             foe.nextTurn();foe.nextTurn();
             check(!foe.willAttack(),"third turn should defend");
         });
+        test("starting enemy stats match revised stage table",()->{
+            int[][] hp={{174,220,256},{230,280,330},{286,340,406}}; //normal,elite,boss
+            int[][] dmg={{12,15,15},{16,21,20},{20,26,24}}; //normal,elite,boss
+            int[] defend={17,18,18}; //zone starting block
+            NodeType[] types={NodeType.ENEMY,NodeType.ELITE,NodeType.BOSS};
+            for(int stage=1;stage<=3;stage++) for(int i=0;i<types.length;i++) {
+                Enemy foe=new Stage(stage).createEnemy(types[i]);
+                equal(foe.getMaxHealth(),hp[stage-1][i],"stage "+stage+" enemy hp");
+                equal(foe.getDamage(),dmg[stage-1][i],"stage "+stage+" starting damage");
+                equal(foe.getBlockGain(),defend[stage-1],"stage "+stage+" starting defend intent");
+            }
+        });
+        test("zone-specific starting block rejected if negative",()->rejects(()->new Enemy("Test",200,11,-1,false)));
+        test("enemy attack and block gain scale by two every two turns",()->{
+            Enemy foe=new Enemy("Test",200,11);
+            for(int turn=1;turn<=10;turn++) {
+                equal(foe.getTurn(),turn,"enemy turn index");
+                equal(foe.getDamage(),11+2*((turn-1)/2),"scaled attack on turn "+turn);
+                equal(foe.getBlockGain(),16+2*((turn-1)/2),"scaled defend on turn "+turn);
+                foe.nextTurn();
+            }
+        });
+        test("warrior heavy attacks beat equivalent light attacks",()->{
+            Warrior hero=new Warrior();Ability[] moves=hero.getAbilities();
+            int light=hero.outgoingDamage(moves[0].damage()+hero.getPower());
+            int cleave=hero.outgoingDamage(moves[2].damage()+hero.getPower());
+            int sunder=hero.outgoingDamage(moves[3].damage()+hero.getPower());
+            equal(hero.blockAmount(moves[1].block()),11,"warrior defend");
+            check(cleave>2*light,"cleave should outperform two light attacks");
+            check(sunder>3*light&&sunder*2>cleave*3,"sunder must outperform three lights or 1.5 cleaves");
+        });
+        test("rogue trades defense for greater action flexibility",()->{
+            Rogue hero=new Rogue();Ability[] moves=hero.getAbilities();
+            equal(hero.getMaxAP(),4,"rogue action points");
+            equal(hero.blockAmount(moves[1].block()),5,"dodge block");
+            equal(hero.blockAmount(moves[2].block()),4,"riposte block");
+            int stab=hero.outgoingDamage(moves[0].damage()+hero.getPower());
+            int riposte=hero.outgoingDamage(moves[2].damage()+hero.getPower());
+            int assassinate=hero.outgoingDamage(moves[3].damage()+hero.getPower());
+            check(riposte>2*stab,"riposte must be competitive with two stabs");
+            check(assassinate>3*stab&&assassinate*2>riposte*3,"assassinate should justify its AP/resource cost");
+        });
+        test("wizard bonk and heal adjustment preserves spell progression",()->{
+            Wizard hero=new Wizard();Ability[] moves=hero.getAbilities();
+            equal(hero.outgoingDamage(moves[0].damage()+hero.getPower()),12,"bonk damage");
+            equal(hero.resourceGainAmount(moves[0].gain()),20,"bonk mana gain");
+            equal(moves[1].heal()+hero.getPower()/2,20,"heal displayed total");
+            int bonk=hero.outgoingDamage(moves[0].damage()+hero.getPower());
+            int fireball=hero.outgoingDamage(moves[2].damage()+hero.getPower());
+            int blackhole=hero.outgoingDamage(moves[3].damage()+hero.getPower());
+            check(fireball>2*bonk,"fireball should exceed two bonks");
+            check(blackhole>3*bonk&&blackhole*2>3*fireball,"black hole must beat three bonks or 1.5 fireballs");
+        });
+        test("combat preview and applied damage rise after second turn",()->{
+            Warrior hero=new Warrior();Combat fight=new Combat(hero,new Enemy("Test",500,11));
+            fight.endTurn();fight.endTurn(); //turn three gains +2 growth
+            check(fight.getEnemyIntent().equals("Block +18"),"turn three scaled defend intent");
+            fight.endTurn(); //third turn defends
+            check(fight.getEnemyIntent().startsWith("13 dmg"),"turn four scaled attack intent");
+            int before=hero.getHealth();
+            fight.endTurn();
+            equal(before-hero.getHealth(),13,"turn four damage matches intent");
+        });
+        test("enemy block intents grow and are actually applied",()->{
+            Enemy enemy=new Enemy("Test",500,11);Combat fight=new Combat(new Warrior(),enemy);
+            for(int i=0;i<5;i++) fight.endTurn(); //turn six will defend again
+            check(fight.getEnemyIntent().equals("Block +20"),"turn six intent should grow");
+            String result=fight.endTurn();
+            check(result.contains("20 block"),"turn six defense event");
+            equal(enemy.getBlock(),38,"18 first defense +20 second defense");
+        });
         test("AI attacks an unprotected hero",()->{
             EnemyAI.Decision d=EnemyAI.choose(new Enemy("Test",80,9),new Warrior(),0);
             check(d.attack(),"expected attack");
@@ -105,7 +176,7 @@ public final class GameTests {
         });
         test("AI defender action matches locked intent",()->{
             Combat fight=new Combat(new Warrior(),new Enemy("Test",80,9),new CardEnchantments(),0,true);
-            fight.playAbility(1);fight.playAbility(1); //18 block, AI attack still locked
+            fight.playAbility(1);fight.playAbility(1); //22 block, AI attack still locked
             fight.endTurn(); //no hp loss, AI sees retained shield and may defend
             boolean planned=fight.enemyWillAttack();
             String preview=fight.getEnemyIntent();
@@ -114,17 +185,17 @@ public final class GameTests {
         });
         test("block persists after partial absorption",()->{
             Warrior hero=new Warrior();Combat fight=new Combat(hero,new Enemy("Test",100,6));
-            fight.playAbility(1); //9 block
+            fight.playAbility(1); //11 block
             fight.endTurn(); //6 absorbed
-            equal(fight.getBlock(),3,"remaining block");
+            equal(fight.getBlock(),5,"remaining block");
             equal(hero.getHealth(),100,"fully blocked hit should deal no hp damage");
         });
         test("block persists across a defend turn",()->{
             Combat fight=new Combat(new Warrior(),new Enemy("Test",100,6));
             fight.endTurn();fight.endTurn(); //two attacks
-            fight.playAbility(1); //9 block
+            fight.playAbility(1); //11 block
             fight.endTurn(); //third enemy turn defends, does not attack
-            equal(fight.getBlock(),9,"block after defend turn");
+            equal(fight.getBlock(),11,"block after defend turn");
         });
         test("enemy block persists until consumed",()->{
             Enemy enemy=new Enemy("Test",40,6);enemy.addBlock(8);
@@ -151,8 +222,8 @@ public final class GameTests {
             Warrior hero=new Warrior();
             hero.setEquipment(List.of(item(Slot.ARMOR,Rarity.COMMON,new Modifier(Stat.DAMAGE_TAKEN,10,true))));
             Combat fight=new Combat(hero,new Enemy("Test",100,20));
-            fight.playAbility(1); //9 block
-            check(fight.getEnemyIntent().contains("-9 block")&&fight.getEnemyIntent().contains("-1 armor"),"dual reduction preview");
+            fight.playAbility(1); //11 block
+            check(fight.getEnemyIntent().contains("-11 block")&&fight.getEnemyIntent().contains("-1 armor"),"dual reduction preview");
         });
         test("cannot play unaffordable resource card",()->{
             Combat fight=new Combat(new Warrior(),new Enemy("Test",150,3));
@@ -266,3 +337,5 @@ public final class GameTests {
         if(failed>0) System.exit(1);
     }
 }
+
+

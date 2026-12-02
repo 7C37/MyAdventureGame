@@ -61,14 +61,19 @@ public class Stage {
      * @return new enemy instance
      */
     public Enemy createEnemy(NodeType type) {
+        int index=number-1; //stage difficulty offset
+        int[] normalHP={174,230,286},normalDamage={12,16,20}; //normal foes
+        int[] eliteHP={220,280,340},eliteDamage={15,21,26}; //elite foes
+        int[] bossHP={256,330,406},bossDamage={15,20,24}; //stage bosses
+        int[] defense={17,18,18}; //starting block intent by zone
         return switch(type) {
             case ENEMY -> {
                 String foe=normals[normalCount%normals.length]; //next normal foe
                 normalCount++;
-                yield new Enemy(foe,26+12*number,4+2*number);
+                yield new Enemy(foe,normalHP[index],normalDamage[index],defense[index],false);
             }
-            case ELITE -> new Enemy(elite,40+15*number,5+3*number);
-            case BOSS -> new Enemy(boss,60+25*number,7+3*number,true);
+            case ELITE -> new Enemy(elite,eliteHP[index],eliteDamage[index],defense[index],false);
+            case BOSS -> new Enemy(boss,bossHP[index],bossDamage[index],defense[index],true);
             default -> throw new IllegalArgumentException("Not a combat node");
         };
     }
@@ -81,3 +86,5 @@ public class Stage {
      */
     public int getNumber() { return number; }
 }
+
+

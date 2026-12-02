@@ -42,12 +42,14 @@ public class Wizard extends GameCharacter {
     @Override
     public Ability[] getAbilities() {
         return new Ability[]{
-            new Ability("Bonk",1,0,5,0,0,18),
-            new Ability("Heal",1,20,0,0,18,0),
+            new Ability("Bonk",1,0,2,0,0,20),
+            new Ability("Heal",1,20,0,0,15,0),
             new Ability("Fireball",2,25,20,0,0,0),
             new Ability("Black Hole",3,75,45,0,0,0)
         };
     }
 
 }
+
+
 

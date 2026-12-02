@@ -22,12 +22,12 @@ public final class EnemyAI {
         int attack=52+Math.min(18,heroMissing*18/hero.getMaxHealth()); //favor attack if hero is wounded
         attack-=Math.min(48,shield*48/Math.max(1,enemy.getDamage())); //avoid attacking into high block
         if(projected>=hero.getHealth()&&projected>0) attack+=90; //try to finish off the hero
-        if(enemy.getBlock()>=8) attack+=18; //already has defense
+        if(enemy.getBlock()>=enemy.getBlockGain()) attack+=18; //already has defense
         if(enemy.isBoss()) attack+=12; //bosses are more aggressive
         if(enemy.getDamage()==0) attack-=70; //zero-damage attack offers no value
         int defend=32+Math.min(35,enemyMissing*40/enemy.getMaxHealth()); //protect wounded enemies
-        if(enemy.getBlock()<8) defend+=13; //need a shield
-        if(enemy.getBlock()>=16) defend-=30; //avoid stacking excessive defense
+        if(enemy.getBlock()<enemy.getBlockGain()) defend+=13; //needs a useful shield
+        if(enemy.getBlock()>=2*enemy.getBlockGain()) defend-=30; //avoid excessive defense
         if(shield>=enemy.getDamage()) defend+=12; //avoid a fully blocked attack
         boolean chooseAttack=attack>=defend; //attack on equal scores
         String reason=chooseAttack?(projected>=hero.getHealth()&&projected>0?"lethal opportunity":"pressure the hero")
@@ -35,4 +35,3 @@ public final class EnemyAI {
         return new Decision(chooseAttack,attack,defend,reason);
     }
 }
-
