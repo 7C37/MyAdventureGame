@@ -425,3 +425,502 @@ java.lang.IllegalStateException: expected test exception
 	at GameTests.lambda$main$45(GameTests.java:330)
 	at GameTests.test(GameTests.java:25)
 	at GameTests.main(GameTests.java:329)
+[2026-12-01 18:19:30] [INFO] RUN start hero=Warrior intelligentAI=false
+[2026-12-01 18:19:31] [INFO] NODE selected stage=1 row=0 type=ENEMY
+[2026-12-01 18:19:31] [INFO] COMBAT start hero=Warrior enemy=Bat Swarm ai=false
+[2026-12-01 18:19:33] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=2 heroBlock=0 enemyHP=157
+[2026-12-01 18:19:35] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=1 heroBlock=0 enemyHP=140
+[2026-12-01 18:19:36] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=0 heroBlock=11 enemyHP=140
+[2026-12-01 18:19:38] [INFO] ENEMY Bat Swarm attacks for 1 HP (11 blocked). heroHP=99 heroBlock=0 enemyBlock=0
+[2026-12-01 18:19:42] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=1 heroBlock=0 enemyHP=100
+[2026-12-01 18:19:44] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=0 heroBlock=0 enemyHP=83
+[2026-12-01 18:19:45] [INFO] ENEMY Bat Swarm attacks for 12 HP (0 blocked). heroHP=87 heroBlock=0 enemyBlock=0
+[2026-12-01 18:19:48] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=2 heroBlock=0 enemyHP=66
+[2026-12-01 18:19:50] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=1 heroBlock=0 enemyHP=49
+[2026-12-01 18:19:54] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=0 heroBlock=11 enemyHP=49
+[2026-12-01 18:19:55] [INFO] ENEMY Bat Swarm gains 19 block. heroHP=87 heroBlock=11 enemyBlock=19
+[2026-12-01 18:19:57] [INFO] ABILITY Warrior uses Cleave. Deals 21 damage. apRemaining=1 heroBlock=11 enemyHP=28
+[2026-12-01 18:19:58] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=0 heroBlock=11 enemyHP=11
+[2026-12-01 18:20:01] [INFO] ENEMY Bat Swarm attacks for 3 HP (11 blocked). heroHP=84 heroBlock=0 enemyBlock=0
+[2026-12-01 18:20:04] [INFO] ABILITY Warrior uses Light Attack. Deals 11 damage. Gains 20 Rage. apRemaining=2 heroBlock=0 enemyHP=0
+[2026-12-01 18:20:05] [INFO] COMBAT victory stage=1 encounter=ENEMY gold=20
+[2026-12-01 18:20:08] [INFO] ENCHANT selected=Fortified rarity=COMMON
+[2026-12-01 18:20:08] [INFO] ENCHANT bound=Fortified rarity=COMMON card=Light Attack
+[2026-12-01 18:20:09] [INFO] NODE selected stage=1 row=1 type=ENEMY
+[2026-12-01 18:20:09] [INFO] COMBAT start hero=Warrior enemy=Kobold Miner ai=false
+[2026-12-01 18:20:11] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. Gains 16 Rage. apRemaining=2 heroBlock=3 enemyHP=157
+[2026-12-01 18:20:12] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. apRemaining=1 heroBlock=6 enemyHP=140
+[2026-12-01 18:20:14] [INFO] ABILITY Warrior uses Defend. Gains 11 block. apRemaining=0 heroBlock=17 enemyHP=140
+[2026-12-01 18:20:15] [INFO] ENEMY Kobold Miner attacks for 0 HP (12 blocked). heroHP=84 heroBlock=5 enemyBlock=0
+[2026-12-01 18:20:17] [INFO] ABILITY Warrior uses Sunder. Deals 66 damage. apRemaining=0 heroBlock=5 enemyHP=74
+[2026-12-01 18:20:18] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-01 18:20:20] [INFO] ENEMY Kobold Miner attacks for 7 HP (5 blocked). heroHP=77 heroBlock=0 enemyBlock=0
+[2026-12-01 18:20:21] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. Gains 20 Rage. apRemaining=2 heroBlock=3 enemyHP=57
+[2026-12-01 18:20:23] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. Gains 20 Rage. apRemaining=1 heroBlock=6 enemyHP=40
+[2026-12-01 18:20:25] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. Gains 20 Rage. apRemaining=0 heroBlock=9 enemyHP=23
+[2026-12-01 18:20:26] [INFO] ENEMY Kobold Miner gains 19 block. heroHP=77 heroBlock=9 enemyBlock=19
+[2026-12-01 18:20:27] [INFO] ABILITY Warrior uses Cleave. Deals 21 damage. apRemaining=1 heroBlock=9 enemyHP=2
+[2026-12-01 18:20:29] [INFO] ABILITY Warrior uses Light Attack. Deals 2 damage. Gains 3 block. Gains 20 Rage. apRemaining=0 heroBlock=12 enemyHP=0
+[2026-12-01 18:20:31] [INFO] COMBAT victory stage=1 encounter=ENEMY gold=20
+[2026-12-01 18:20:32] [INFO] ENCHANT selected=Quick Charge rarity=RARE
+[2026-12-01 18:20:34] [INFO] ENCHANT bound=Quick Charge rarity=RARE card=Light Attack
+[2026-12-01 18:20:35] [INFO] NODE selected stage=1 row=2 type=ELITE
+[2026-12-01 18:20:35] [INFO] COMBAT start hero=Warrior enemy=Living Armor ai=false
+[2026-12-01 18:20:36] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. Gains 27 Rage. apRemaining=2 heroBlock=3 enemyHP=203
+[2026-12-01 18:20:37] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 3 block. Gains 27 Rage. apRemaining=1 heroBlock=6 enemyHP=186
+[2026-12-01 18:20:40] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 6 Rage. apRemaining=0 heroBlock=17 enemyHP=186
+[2026-12-01 18:20:43] [INFO] ENEMY Living Armor attacks for 0 HP (15 blocked). heroHP=77 heroBlock=2 enemyBlock=0
+[2026-12-01 18:20:45] [INFO] ABILITY Warrior uses Sunder. Deals 66 damage. apRemaining=0 heroBlock=2 enemyHP=120
+[2026-12-01 18:20:46] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-01 18:20:48] [INFO] ENEMY Living Armor attacks for 13 HP (2 blocked). heroHP=64 heroBlock=0 enemyBlock=0
+[2026-12-01 18:20:51] [INFO] RUN start hero=Wizard intelligentAI=false
+[2026-12-01 18:20:52] [INFO] NODE selected stage=1 row=0 type=ENEMY
+[2026-12-01 18:20:52] [INFO] COMBAT start hero=Wizard enemy=Bat Swarm ai=false
+[2026-12-01 18:20:53] [INFO] ABILITY Wizard uses Black Hole. Deals 55 damage. apRemaining=0 heroBlock=0 enemyHP=119
+[2026-12-01 18:21:19] [INFO] ENEMY Bat Swarm attacks for 12 HP (0 blocked). heroHP=58 heroBlock=0 enemyBlock=0
+[2026-12-01 18:21:21] [INFO] RUN start hero=Rogue intelligentAI=false
+[2026-12-01 18:21:21] [INFO] NODE selected stage=1 row=0 type=ENEMY
+[2026-12-01 18:21:21] [INFO] COMBAT start hero=Rogue enemy=Bat Swarm ai=false
+[2026-12-01 18:21:32] [INFO] ABILITY Rogue uses Stab. Deals 16 damage. Gains 20 Finesse. apRemaining=3 heroBlock=0 enemyHP=158
+[2026-12-02 08:52:25] [INFO] RUN start hero=Warrior intelligentAI=false
+[2026-12-02 08:52:28] [INFO] NODE selected stage=1 row=0 type=ENEMY
+[2026-12-02 08:52:28] [INFO] COMBAT start hero=Warrior enemy=Bat Swarm ai=false
+[2026-12-02 08:52:33] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=2 heroBlock=0 enemyHP=157
+[2026-12-02 08:52:36] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=1 heroBlock=0 enemyHP=140
+[2026-12-02 08:52:38] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=0 heroBlock=11 enemyHP=140
+[2026-12-02 08:52:39] [INFO] ENEMY Bat Swarm attacks for 1 HP (11 blocked). heroHP=99 heroBlock=0 enemyBlock=0
+[2026-12-02 08:52:42] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=1 heroBlock=0 enemyHP=100
+[2026-12-02 08:52:44] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=0 heroBlock=0 enemyHP=83
+[2026-12-02 08:52:46] [INFO] ENEMY Bat Swarm attacks for 12 HP (0 blocked). heroHP=87 heroBlock=0 enemyBlock=0
+[2026-12-02 08:52:48] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=2 heroBlock=0 enemyHP=66
+[2026-12-02 08:52:50] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=1 heroBlock=0 enemyHP=49
+[2026-12-02 08:52:52] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=0 heroBlock=0 enemyHP=32
+[2026-12-02 08:52:55] [INFO] ENEMY Bat Swarm gains 19 block. heroHP=87 heroBlock=0 enemyBlock=19
+[2026-12-02 08:52:57] [INFO] ABILITY Warrior uses Cleave. Deals 21 damage. apRemaining=1 heroBlock=0 enemyHP=11
+[2026-12-02 08:52:58] [INFO] ABILITY Warrior uses Light Attack. Deals 11 damage. Gains 20 Rage. apRemaining=0 heroBlock=0 enemyHP=0
+[2026-12-02 08:53:00] [INFO] COMBAT victory stage=1 encounter=ENEMY gold=20
+[2026-12-02 08:53:01] [INFO] ENCHANT selected=Sharpened rarity=RARE
+[2026-12-02 08:53:05] [INFO] ENCHANT bound=Sharpened rarity=RARE card=Sunder
+[2026-12-02 08:53:06] [INFO] NODE selected stage=1 row=1 type=ENEMY
+[2026-12-02 08:53:06] [INFO] COMBAT start hero=Warrior enemy=Kobold Miner ai=false
+[2026-12-02 08:53:07] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=1 heroBlock=0 enemyHP=134
+[2026-12-02 08:53:09] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=0 heroBlock=0 enemyHP=117
+[2026-12-02 08:53:11] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:53:11] [INFO] ENEMY Kobold Miner attacks for 12 HP (0 blocked). heroHP=75 heroBlock=0 enemyBlock=0
+[2026-12-02 08:53:13] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=117
+[2026-12-02 08:53:15] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=11 enemyHP=77
+[2026-12-02 08:53:17] [INFO] ENEMY Kobold Miner attacks for 1 HP (11 blocked). heroHP=74 heroBlock=0 enemyBlock=0
+[2026-12-02 08:53:19] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=2 heroBlock=0 enemyHP=60
+[2026-12-02 08:53:21] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=1 heroBlock=0 enemyHP=43
+[2026-12-02 08:53:22] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=0 heroBlock=0 enemyHP=26
+[2026-12-02 08:53:24] [INFO] ENEMY Kobold Miner gains 19 block. heroHP=74 heroBlock=0 enemyBlock=19
+[2026-12-02 08:53:25] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 16 Rage. apRemaining=2 heroBlock=0 enemyHP=26
+[2026-12-02 08:53:27] [INFO] ABILITY Warrior uses Cleave. Deals 26 damage. apRemaining=0 heroBlock=0 enemyHP=0
+[2026-12-02 08:53:28] [INFO] COMBAT victory stage=1 encounter=ENEMY gold=20
+[2026-12-02 08:53:29] [INFO] ENCHANT selected=Quick Charge rarity=EPIC
+[2026-12-02 08:53:30] [INFO] ENCHANT bound=Quick Charge rarity=EPIC card=Light Attack
+[2026-12-02 08:53:31] [INFO] NODE selected stage=1 row=2 type=ELITE
+[2026-12-02 08:53:31] [INFO] COMBAT start hero=Warrior enemy=Living Armor ai=false
+[2026-12-02 08:53:32] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 30 Rage. apRemaining=2 heroBlock=0 enemyHP=203
+[2026-12-02 08:53:33] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=0 enemyHP=163
+[2026-12-02 08:53:37] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:53:38] [WARNING] ABILITY rejected hero=Warrior slot=3 reason=Not enough AP.
+[2026-12-02 08:53:38] [INFO] ENEMY Living Armor attacks for 15 HP (0 blocked). heroHP=59 heroBlock=0 enemyBlock=0
+[2026-12-02 08:53:40] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 30 Rage. apRemaining=2 heroBlock=0 enemyHP=146
+[2026-12-02 08:53:42] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=0 enemyHP=106
+[2026-12-02 08:53:44] [INFO] ENEMY Living Armor attacks for 15 HP (0 blocked). heroHP=44 heroBlock=0 enemyBlock=0
+[2026-12-02 08:53:46] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 30 Rage. apRemaining=2 heroBlock=0 enemyHP=89
+[2026-12-02 08:53:47] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=0 enemyHP=49
+[2026-12-02 08:53:49] [INFO] ENEMY Living Armor gains 19 block. heroHP=44 heroBlock=0 enemyBlock=19
+[2026-12-02 08:53:50] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 30 Rage. apRemaining=2 heroBlock=0 enemyHP=49
+[2026-12-02 08:53:52] [INFO] ABILITY Warrior uses Light Attack. Deals 15 damage. Gains 30 Rage. apRemaining=1 heroBlock=0 enemyHP=34
+[2026-12-02 08:53:53] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 10 Rage. apRemaining=0 heroBlock=0 enemyHP=17
+[2026-12-02 08:53:55] [INFO] ENEMY Living Armor attacks for 17 HP (0 blocked). heroHP=27 heroBlock=0 enemyBlock=0
+[2026-12-02 08:53:57] [INFO] ABILITY Warrior uses Sunder. Deals 17 damage. apRemaining=0 heroBlock=0 enemyHP=0
+[2026-12-02 08:53:59] [INFO] COMBAT victory stage=1 encounter=ELITE gold=40
+[2026-12-02 08:54:01] [INFO] ENCHANT selected=Fortified rarity=RARE
+[2026-12-02 08:54:03] [INFO] ENCHANT bound=Fortified rarity=RARE card=Light Attack
+[2026-12-02 08:54:04] [INFO] NODE selected stage=1 row=3 type=BOSS
+[2026-12-02 08:54:04] [INFO] COMBAT start hero=Warrior enemy=Golem King ai=false
+[2026-12-02 08:54:04] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=6 enemyHP=239
+[2026-12-02 08:54:06] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=1 heroBlock=12 enemyHP=222
+[2026-12-02 08:54:08] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=18 enemyHP=205
+[2026-12-02 08:54:09] [INFO] ENEMY Golem King attacks for 0 HP (15 blocked). heroHP=27 heroBlock=3 enemyBlock=0
+[2026-12-02 08:54:12] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 10 Rage. apRemaining=2 heroBlock=9 enemyHP=188
+[2026-12-02 08:54:13] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=1 heroBlock=15 enemyHP=171
+[2026-12-02 08:54:15] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=0 heroBlock=21 enemyHP=154
+[2026-12-02 08:54:17] [INFO] ENEMY Golem King attacks for 0 HP (15 blocked). heroHP=27 heroBlock=6 enemyBlock=0
+[2026-12-02 08:54:19] [INFO] ABILITY Warrior uses Sunder. Deals 79 damage. apRemaining=0 heroBlock=6 enemyHP=75
+[2026-12-02 08:54:21] [INFO] ENEMY Golem King gains 19 block. heroHP=27 heroBlock=6 enemyBlock=19
+[2026-12-02 08:54:22] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=12 enemyHP=75
+[2026-12-02 08:54:23] [INFO] ABILITY Warrior uses Light Attack. Deals 15 damage. Gains 6 block. Gains 30 Rage. apRemaining=1 heroBlock=18 enemyHP=60
+[2026-12-02 08:54:25] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=24 enemyHP=43
+[2026-12-02 08:54:26] [INFO] ENEMY Golem King attacks for 0 HP (17 blocked). heroHP=27 heroBlock=7 enemyBlock=0
+[2026-12-02 08:55:18] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 10 Rage. apRemaining=2 heroBlock=13 enemyHP=26
+[2026-12-02 08:55:20] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=1 heroBlock=19 enemyHP=9
+[2026-12-02 08:55:22] [INFO] ABILITY Warrior uses Light Attack. Deals 9 damage. Gains 6 block. apRemaining=0 heroBlock=25 enemyHP=0
+[2026-12-02 08:55:24] [INFO] COMBAT victory stage=1 encounter=BOSS gold=50
+[2026-12-02 08:55:25] [INFO] ENCHANT selected=Fortified rarity=EPIC
+[2026-12-02 08:55:29] [INFO] ENCHANT bound=Fortified rarity=EPIC card=Defend
+[2026-12-02 08:55:30] [INFO] NODE selected stage=2 row=0 type=ENEMY
+[2026-12-02 08:55:30] [INFO] COMBAT start hero=Warrior enemy=Mushroom Folk ai=false
+[2026-12-02 08:55:32] [INFO] ABILITY Warrior uses Defend. Gains 22 block. apRemaining=2 heroBlock=22 enemyHP=230
+[2026-12-02 08:55:33] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=22 enemyHP=190
+[2026-12-02 08:55:35] [INFO] ENEMY Mushroom Folk attacks for 0 HP (16 blocked). heroHP=27 heroBlock=6 enemyBlock=0
+[2026-12-02 08:55:36] [INFO] ABILITY Warrior uses Defend. Gains 22 block. Gains 12 Rage. apRemaining=2 heroBlock=28 enemyHP=190
+[2026-12-02 08:55:38] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=28 enemyHP=150
+[2026-12-02 08:55:40] [INFO] ENEMY Mushroom Folk attacks for 0 HP (16 blocked). heroHP=27 heroBlock=12 enemyBlock=0
+[2026-12-02 08:55:41] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=18 enemyHP=133
+[2026-12-02 08:55:43] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=0 heroBlock=18 enemyHP=93
+[2026-12-02 08:55:45] [INFO] ENEMY Mushroom Folk gains 20 block. heroHP=27 heroBlock=18 enemyBlock=20
+[2026-12-02 08:55:47] [INFO] ABILITY Warrior uses Defend. Gains 22 block. Gains 12 Rage. apRemaining=2 heroBlock=40 enemyHP=93
+[2026-12-02 08:55:49] [INFO] ABILITY Warrior uses Defend. Gains 22 block. Gains 12 Rage. apRemaining=1 heroBlock=62 enemyHP=93
+[2026-12-02 08:55:50] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=68 enemyHP=93
+[2026-12-02 08:55:51] [INFO] ENEMY Mushroom Folk attacks for 0 HP (18 blocked). heroHP=27 heroBlock=50 enemyBlock=3
+[2026-12-02 08:55:53] [INFO] ABILITY Warrior uses Cleave. Deals 37 damage. apRemaining=1 heroBlock=50 enemyHP=56
+[2026-12-02 08:55:55] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=56 enemyHP=39
+[2026-12-02 08:55:57] [INFO] ENEMY Mushroom Folk attacks for 0 HP (20 blocked). heroHP=27 heroBlock=36 enemyBlock=0
+[2026-12-02 08:55:59] [INFO] ABILITY Warrior uses Cleave. Deals 39 damage. apRemaining=1 heroBlock=36 enemyHP=0
+[2026-12-02 08:56:01] [INFO] COMBAT victory stage=2 encounter=ENEMY gold=25
+[2026-12-02 08:56:03] [INFO] ENCHANT selected=Fortified rarity=RARE
+[2026-12-02 08:56:04] [INFO] ENCHANT bound=Fortified rarity=RARE card=Defend
+[2026-12-02 08:56:04] [INFO] NODE selected stage=2 row=1 type=ENEMY
+[2026-12-02 08:56:04] [INFO] COMBAT start hero=Warrior enemy=Flytrap Walker ai=false
+[2026-12-02 08:56:06] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=2 heroBlock=30 enemyHP=230
+[2026-12-02 08:56:07] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=1 heroBlock=60 enemyHP=230
+[2026-12-02 08:56:08] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=0 heroBlock=90 enemyHP=230
+[2026-12-02 08:56:09] [INFO] ENEMY Flytrap Walker attacks for 0 HP (16 blocked). heroHP=27 heroBlock=74 enemyBlock=0
+[2026-12-02 08:56:11] [INFO] ABILITY Warrior uses Cleave. Deals 40 damage. apRemaining=1 heroBlock=74 enemyHP=190
+[2026-12-02 08:56:13] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=80 enemyHP=173
+[2026-12-02 08:56:15] [INFO] ENEMY Flytrap Walker attacks for 0 HP (16 blocked). heroHP=27 heroBlock=64 enemyBlock=0
+[2026-12-02 08:56:16] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=70 enemyHP=156
+[2026-12-02 08:56:17] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 18 Rage. apRemaining=1 heroBlock=76 enemyHP=139
+[2026-12-02 08:56:19] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=0 heroBlock=82 enemyHP=122
+[2026-12-02 08:56:21] [INFO] ENEMY Flytrap Walker gains 20 block. heroHP=27 heroBlock=82 enemyBlock=20
+[2026-12-02 08:56:22] [INFO] ABILITY Warrior uses Sunder. Deals 59 damage. apRemaining=0 heroBlock=82 enemyHP=63
+[2026-12-02 08:56:24] [INFO] ENEMY Flytrap Walker attacks for 0 HP (18 blocked). heroHP=27 heroBlock=64 enemyBlock=0
+[2026-12-02 08:56:26] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=70 enemyHP=46
+[2026-12-02 08:56:27] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=1 heroBlock=76 enemyHP=29
+[2026-12-02 08:56:29] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=82 enemyHP=12
+[2026-12-02 08:56:31] [INFO] ENEMY Flytrap Walker attacks for 0 HP (20 blocked). heroHP=27 heroBlock=62 enemyBlock=0
+[2026-12-02 08:56:32] [INFO] ABILITY Warrior uses Light Attack. Deals 12 damage. Gains 6 block. Gains 10 Rage. apRemaining=2 heroBlock=68 enemyHP=0
+[2026-12-02 08:56:34] [INFO] COMBAT victory stage=2 encounter=ENEMY gold=25
+[2026-12-02 08:56:37] [INFO] ENCHANT selected=Fortified rarity=COMMON
+[2026-12-02 08:56:39] [INFO] ENCHANT reward skipped
+[2026-12-02 08:56:40] [INFO] NODE selected stage=2 row=2 type=ELITE
+[2026-12-02 08:56:40] [INFO] COMBAT start hero=Warrior enemy=Moss Golem ai=false
+[2026-12-02 08:56:41] [INFO] ABILITY Warrior uses Sunder. Deals 79 damage. apRemaining=0 heroBlock=0 enemyHP=201
+[2026-12-02 08:56:45] [INFO] ENEMY Moss Golem attacks for 21 HP (0 blocked). heroHP=6 heroBlock=0 enemyBlock=0
+[2026-12-02 08:56:46] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=2 heroBlock=30 enemyHP=201
+[2026-12-02 08:56:48] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=1 heroBlock=60 enemyHP=201
+[2026-12-02 08:56:49] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=66 enemyHP=184
+[2026-12-02 08:56:50] [INFO] ENEMY Moss Golem attacks for 0 HP (21 blocked). heroHP=6 heroBlock=45 enemyBlock=0
+[2026-12-02 08:56:51] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=51 enemyHP=167
+[2026-12-02 08:56:53] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 16 Rage. apRemaining=1 heroBlock=57 enemyHP=150
+[2026-12-02 08:56:55] [INFO] ABILITY Warrior uses Defend. Gains 30 block. apRemaining=0 heroBlock=87 enemyHP=150
+[2026-12-02 08:56:57] [INFO] ENEMY Moss Golem gains 20 block. heroHP=6 heroBlock=87 enemyBlock=20
+[2026-12-02 08:56:58] [INFO] ABILITY Warrior uses Sunder. Deals 59 damage. apRemaining=0 heroBlock=87 enemyHP=91
+[2026-12-02 08:57:00] [INFO] ENEMY Moss Golem attacks for 0 HP (23 blocked). heroHP=6 heroBlock=64 enemyBlock=0
+[2026-12-02 08:57:01] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=70 enemyHP=74
+[2026-12-02 08:57:03] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=1 heroBlock=76 enemyHP=57
+[2026-12-02 08:57:04] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=82 enemyHP=40
+[2026-12-02 08:57:06] [INFO] ENEMY Moss Golem attacks for 0 HP (25 blocked). heroHP=6 heroBlock=57 enemyBlock=0
+[2026-12-02 08:57:09] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 10 Rage. apRemaining=2 heroBlock=63 enemyHP=23
+[2026-12-02 08:57:11] [INFO] ABILITY Warrior uses Cleave. Deals 23 damage. apRemaining=0 heroBlock=63 enemyHP=0
+[2026-12-02 08:57:13] [INFO] COMBAT victory stage=2 encounter=ELITE gold=45
+[2026-12-02 08:57:16] [INFO] ENCHANT selected=Sharpened rarity=EPIC
+[2026-12-02 08:57:17] [INFO] ENCHANT bound=Sharpened rarity=EPIC card=Sunder
+[2026-12-02 08:57:18] [INFO] NODE selected stage=2 row=3 type=BOSS
+[2026-12-02 08:57:18] [INFO] COMBAT start hero=Warrior enemy=Baby Dragon ai=false
+[2026-12-02 08:57:20] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=2 heroBlock=30 enemyHP=330
+[2026-12-02 08:57:21] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=1 heroBlock=60 enemyHP=330
+[2026-12-02 08:57:23] [INFO] ABILITY Warrior uses Defend. Gains 30 block. Gains 12 Rage. apRemaining=0 heroBlock=90 enemyHP=330
+[2026-12-02 08:57:24] [INFO] ENEMY Baby Dragon attacks for 0 HP (20 blocked). heroHP=6 heroBlock=70 enemyBlock=0
+[2026-12-02 08:57:26] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 4 Rage. apRemaining=2 heroBlock=76 enemyHP=313
+[2026-12-02 08:57:27] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=1 heroBlock=82 enemyHP=296
+[2026-12-02 08:57:29] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=0 heroBlock=88 enemyHP=279
+[2026-12-02 08:57:32] [INFO] ENEMY Baby Dragon attacks for 0 HP (20 blocked). heroHP=6 heroBlock=68 enemyBlock=0
+[2026-12-02 08:57:33] [INFO] ABILITY Warrior uses Sunder. Deals 94 damage. apRemaining=0 heroBlock=68 enemyHP=185
+[2026-12-02 08:57:35] [INFO] ENEMY Baby Dragon gains 20 block. heroHP=6 heroBlock=68 enemyBlock=20
+[2026-12-02 08:57:36] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=74 enemyHP=185
+[2026-12-02 08:57:37] [INFO] ABILITY Warrior uses Light Attack. Deals 14 damage. Gains 6 block. Gains 30 Rage. apRemaining=1 heroBlock=80 enemyHP=171
+[2026-12-02 08:57:38] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 30 Rage. apRemaining=0 heroBlock=86 enemyHP=154
+[2026-12-02 08:57:41] [INFO] ENEMY Baby Dragon attacks for 0 HP (22 blocked). heroHP=6 heroBlock=64 enemyBlock=0
+[2026-12-02 08:57:43] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. Gains 10 Rage. apRemaining=2 heroBlock=70 enemyHP=137
+[2026-12-02 08:57:44] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=1 heroBlock=76 enemyHP=120
+[2026-12-02 08:57:46] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 6 block. apRemaining=0 heroBlock=82 enemyHP=103
+[2026-12-02 08:57:48] [INFO] ENEMY Baby Dragon attacks for 0 HP (24 blocked). heroHP=6 heroBlock=58 enemyBlock=0
+[2026-12-02 08:57:50] [INFO] ABILITY Warrior uses Sunder. Deals 94 damage. apRemaining=0 heroBlock=58 enemyHP=9
+[2026-12-02 08:57:51] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:57:51] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:57:52] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:57:52] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:57:52] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=Not enough AP.
+[2026-12-02 08:57:52] [INFO] ENEMY Baby Dragon gains 22 block. heroHP=6 heroBlock=58 enemyBlock=22
+[2026-12-02 08:57:53] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 6 block. Gains 30 Rage. apRemaining=2 heroBlock=64 enemyHP=9
+[2026-12-02 08:57:56] [INFO] ABILITY Warrior uses Light Attack. Deals 9 damage. Gains 6 block. Gains 30 Rage. apRemaining=1 heroBlock=70 enemyHP=0
+[2026-12-02 08:57:58] [INFO] COMBAT victory stage=2 encounter=BOSS gold=55
+[2026-12-02 08:58:03] [INFO] ENCHANT selected=Sharpened rarity=RARE
+[2026-12-02 08:58:04] [INFO] ENCHANT bound=Sharpened rarity=RARE card=Cleave
+[2026-12-02 08:58:06] [INFO] NODE selected stage=3 row=0 type=TREASURE
+[2026-12-02 08:58:06] [INFO] TREASURE gold=50 balance=330
+[2026-12-02 08:58:09] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:10] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:11] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:11] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:35] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:35] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:36] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:36] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:37] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:37] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:37] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:37] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:37] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:38] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:38] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:38] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:38] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:38] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:38] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:39] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:40] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:40] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:41] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:42] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:42] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:43] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:43] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:44] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:44] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:45] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:45] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:45] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:45] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:45] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:46] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:46] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:46] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:46] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:46] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:46] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:47] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:58:47] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 08:58:47] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 08:58:47] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:58:47] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 08:59:30] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 08:59:30] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 09:00:37] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 09:00:37] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 09:00:39] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 09:00:41] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 09:00:42] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 09:00:42] [INFO] EQUIPMENT Unequipped Enchanted Ring.
+[2026-12-02 09:00:43] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 09:00:43] [INFO] EQUIPMENT Unequipped Fine Ring.
+[2026-12-02 09:00:44] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 09:00:47] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 09:00:47] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 09:00:50] [INFO] NODE selected stage=3 row=1 type=REST
+[2026-12-02 09:00:50] [INFO] NODE selected stage=3 row=2 type=SHOP
+[2026-12-02 09:00:50] [INFO] SHOP opened stage=3 items=4
+[2026-12-02 09:00:54] [INFO] PURCHASE gear=Fine Helm price=56 remainingGold=274
+[2026-12-02 09:00:58] [INFO] PURCHASE gear=Worn Ring price=33 remainingGold=241
+[2026-12-02 09:00:59] [INFO] PURCHASE gear=Fine Armor price=56 remainingGold=185
+[2026-12-02 09:01:01] [INFO] PURCHASE healing spent=15 healed=25
+[2026-12-02 09:01:01] [INFO] PURCHASE healing spent=15 healed=25
+[2026-12-02 09:01:02] [INFO] PURCHASE healing spent=15 healed=9
+[2026-12-02 09:01:03] [INFO] SHOP closed row=3
+[2026-12-02 09:01:06] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 09:01:09] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 09:01:10] [INFO] EQUIPMENT Equipped Fine Helm.
+[2026-12-02 09:01:12] [INFO] EQUIPMENT Equipped Fine Armor.
+[2026-12-02 09:01:14] [INFO] EQUIPMENT Unequipped Fine Armor.
+[2026-12-02 09:01:14] [INFO] EQUIPMENT Equipped Fine Ring.
+[2026-12-02 09:01:16] [INFO] EQUIPMENT Equipped Enchanted Ring.
+[2026-12-02 09:01:16] [INFO] EQUIPMENT Equipped Fine Armor.
+[2026-12-02 09:01:18] [INFO] NODE selected stage=3 row=3 type=BOSS
+[2026-12-02 09:01:18] [INFO] COMBAT start hero=Warrior enemy=Undead King ai=false
+[2026-12-02 09:01:20] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 35 Rage. apRemaining=2 heroBlock=13 enemyHP=386
+[2026-12-02 09:01:22] [INFO] ABILITY Warrior uses Defend. Gains 40 block. Gains 5 Rage. apRemaining=1 heroBlock=53 enemyHP=386
+[2026-12-02 09:01:23] [INFO] ABILITY Warrior uses Defend. Gains 40 block. apRemaining=0 heroBlock=93 enemyHP=386
+[2026-12-02 09:01:24] [INFO] ENEMY Undead King attacks for 0 HP (24 blocked). heroHP=111 heroBlock=69 enemyBlock=0
+[2026-12-02 09:01:26] [INFO] ABILITY Warrior uses Sunder. Deals 110 damage. apRemaining=0 heroBlock=69 enemyHP=276
+[2026-12-02 09:01:28] [INFO] ENEMY Undead King attacks for 0 HP (24 blocked). heroHP=111 heroBlock=45 enemyBlock=0
+[2026-12-02 09:01:30] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 35 Rage. apRemaining=2 heroBlock=58 enemyHP=256
+[2026-12-02 09:01:32] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 35 Rage. apRemaining=1 heroBlock=71 enemyHP=236
+[2026-12-02 09:01:34] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 30 Rage. apRemaining=0 heroBlock=84 enemyHP=216
+[2026-12-02 09:01:36] [INFO] ENEMY Undead King gains 20 block. heroHP=111 heroBlock=84 enemyBlock=20
+[2026-12-02 09:01:37] [INFO] ABILITY Warrior uses Sunder. Deals 90 damage. apRemaining=0 heroBlock=84 enemyHP=126
+[2026-12-02 09:01:39] [INFO] ENEMY Undead King attacks for 0 HP (26 blocked). heroHP=111 heroBlock=58 enemyBlock=0
+[2026-12-02 09:01:41] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 35 Rage. apRemaining=2 heroBlock=71 enemyHP=106
+[2026-12-02 09:01:43] [INFO] ABILITY Warrior uses Defend. Gains 40 block. Gains 14 Rage. apRemaining=1 heroBlock=111 enemyHP=106
+[2026-12-02 09:01:45] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 35 Rage. apRemaining=0 heroBlock=124 enemyHP=86
+[2026-12-02 09:01:47] [INFO] ENEMY Undead King attacks for 0 HP (28 blocked). heroHP=111 heroBlock=96 enemyBlock=0
+[2026-12-02 09:01:49] [INFO] ABILITY Warrior uses Cleave. Deals 55 damage. apRemaining=1 heroBlock=96 enemyHP=31
+[2026-12-02 09:01:51] [INFO] ABILITY Warrior uses Light Attack. Deals 20 damage. Gains 13 block. Gains 35 Rage. apRemaining=0 heroBlock=109 enemyHP=11
+[2026-12-02 09:01:52] [INFO] ENEMY Undead King gains 22 block. heroHP=111 heroBlock=109 enemyBlock=22
+[2026-12-02 09:01:54] [INFO] ABILITY Warrior uses Light Attack. Deals 0 damage. Gains 13 block. Gains 21 Rage. apRemaining=2 heroBlock=122 enemyHP=11
+[2026-12-02 09:01:56] [INFO] ABILITY Warrior uses Light Attack. Deals 11 damage. Gains 13 block. apRemaining=1 heroBlock=135 enemyHP=0
+[2026-12-02 09:01:58] [INFO] COMBAT victory stage=3 encounter=BOSS gold=60
+[2026-12-02 09:01:58] [INFO] RUN completed all stages hero=Warrior
+[2026-12-02 09:01:59] [INFO] ENCHANT selected=Overcharge rarity=EPIC
+[2026-12-02 09:02:00] [INFO] ENCHANT bound=Overcharge rarity=EPIC card=Cleave
+[2026-12-02 09:02:11] [INFO] RUN start hero=Wizard intelligentAI=false
+[2026-12-02 09:02:12] [INFO] NODE selected stage=1 row=0 type=TREASURE
+[2026-12-02 09:02:12] [INFO] TREASURE gold=30 balance=30
+[2026-12-02 09:02:14] [INFO] NODE selected stage=1 row=1 type=ENEMY
+[2026-12-02 09:02:14] [INFO] COMBAT start hero=Wizard enemy=Bat Swarm ai=false
+[2026-12-02 09:02:26] [INFO] RUN start hero=Wizard intelligentAI=false
+[2026-12-02 09:02:36] [INFO] NODE selected stage=1 row=0 type=ENEMY
+[2026-12-02 09:02:36] [INFO] COMBAT start hero=Wizard enemy=Bat Swarm ai=false
+[2026-12-02 09:02:42] [INFO] OPTION intelligentEnemyAI=true
+[2026-12-02 09:02:46] [INFO] RUN start hero=Wizard intelligentAI=true
+[2026-12-02 09:02:47] [INFO] NODE selected stage=1 row=0 type=ENEMY
+[2026-12-02 09:02:47] [INFO] COMBAT start hero=Wizard enemy=Bat Swarm ai=true
+[2026-12-02 09:02:48] [INFO] AI enemy=Bat Swarm attackScore=52 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:02:49] [INFO] DEBUG result=enemy defeated
+[2026-12-02 09:02:50] [INFO] COMBAT victory stage=1 encounter=ENEMY gold=20
+[2026-12-02 09:02:52] [INFO] ENCHANT selected=Fortified rarity=COMMON
+[2026-12-02 09:02:54] [INFO] ENCHANT bound=Fortified rarity=COMMON card=Bonk
+[2026-12-02 09:03:00] [INFO] NODE selected stage=1 row=1 type=ENEMY
+[2026-12-02 09:03:00] [INFO] COMBAT start hero=Wizard enemy=Kobold Miner ai=true
+[2026-12-02 09:03:00] [INFO] AI enemy=Kobold Miner attackScore=52 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:03:01] [INFO] DEBUG result=enemy defeated
+[2026-12-02 09:03:02] [INFO] COMBAT victory stage=1 encounter=ENEMY gold=20
+[2026-12-02 09:03:03] [INFO] ENCHANT selected=Fortified rarity=COMMON
+[2026-12-02 09:03:05] [INFO] ENCHANT bound=Fortified rarity=COMMON card=Heal
+[2026-12-02 09:03:07] [INFO] NODE selected stage=1 row=2 type=ELITE
+[2026-12-02 09:03:07] [INFO] COMBAT start hero=Wizard enemy=Living Armor ai=true
+[2026-12-02 09:03:07] [INFO] AI enemy=Living Armor attackScore=52 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:03:08] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=2 heroBlock=3 enemyHP=208
+[2026-12-02 09:03:10] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=1 heroBlock=6 enemyHP=196
+[2026-12-02 09:03:11] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=0 heroBlock=9 enemyHP=184
+[2026-12-02 09:03:15] [INFO] ENEMY Living Armor attacks for 6 HP (9 blocked). heroHP=64 heroBlock=0 enemyBlock=0
+[2026-12-02 09:03:15] [INFO] AI enemy=Living Armor attackScore=53 defendScore=51 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:03:18] [INFO] ABILITY Wizard uses Heal. Gains 4 block. Heals 6 HP. apRemaining=2 heroBlock=4 enemyHP=184
+[2026-12-02 09:03:21] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. Gains 20 Mana. apRemaining=1 heroBlock=7 enemyHP=172
+[2026-12-02 09:03:22] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=0 heroBlock=10 enemyHP=160
+[2026-12-02 09:03:23] [INFO] ENEMY Living Armor attacks for 5 HP (10 blocked). heroHP=65 heroBlock=0 enemyBlock=0
+[2026-12-02 09:03:23] [INFO] AI enemy=Living Armor attackScore=53 defendScore=55 selected=DEFEND reason=protect low health heroBlock=0
+[2026-12-02 09:03:25] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=2 heroBlock=3 enemyHP=148
+[2026-12-02 09:03:26] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=1 heroBlock=6 enemyHP=136
+[2026-12-02 09:03:27] [INFO] ABILITY Wizard uses Bonk. Deals 12 damage. Gains 3 block. apRemaining=0 heroBlock=9 enemyHP=124
+[2026-12-02 09:03:29] [INFO] DEBUG result=enemy defeated
+[2026-12-02 09:03:30] [INFO] COMBAT victory stage=1 encounter=ELITE gold=40
+[2026-12-02 09:03:31] [INFO] ENCHANT selected=Quick Charge rarity=RARE
+[2026-12-02 09:03:32] [INFO] ENCHANT bound=Quick Charge rarity=RARE card=Heal
+[2026-12-02 09:05:20] [INFO] RUN start hero=Warrior intelligentAI=false
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 11 HP (0 blocked). heroHP=89 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 11 HP (0 blocked). heroHP=78 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ENEMY Test gains 18 block. heroHP=78 heroBlock=0 enemyBlock=18
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 13 HP (0 blocked). heroHP=65 heroBlock=0 enemyBlock=18
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 11 HP (0 blocked). heroHP=89 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 11 HP (0 blocked). heroHP=78 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ENEMY Test gains 18 block. heroHP=78 heroBlock=0 enemyBlock=18
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 13 HP (0 blocked). heroHP=65 heroBlock=0 enemyBlock=18
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 15 HP (0 blocked). heroHP=50 heroBlock=0 enemyBlock=18
+[2026-12-02 09:50:28] [INFO] ENEMY Test gains 20 block. heroHP=50 heroBlock=0 enemyBlock=38
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=true
+[2026-12-02 09:50:28] [INFO] AI enemy=Test attackScore=52 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=80
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=true
+[2026-12-02 09:50:28] [INFO] AI enemy=Test attackScore=52 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=80
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=1 heroBlock=22 enemyHP=80
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 0 HP (9 blocked). heroHP=100 heroBlock=13 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] AI enemy=Test attackScore=4 defendScore=57 selected=DEFEND reason=hero is protected heroBlock=13
+[2026-12-02 09:50:28] [INFO] ENEMY Test gains 16 block. heroHP=100 heroBlock=13 enemyBlock=16
+[2026-12-02 09:50:28] [INFO] AI enemy=Test attackScore=4 defendScore=57 selected=DEFEND reason=hero is protected heroBlock=13
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=100
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 0 HP (6 blocked). heroHP=100 heroBlock=5 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 6 HP (0 blocked). heroHP=94 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 6 HP (0 blocked). heroHP=88 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=100
+[2026-12-02 09:50:28] [INFO] ENEMY Test gains 18 block. heroHP=88 heroBlock=11 enemyBlock=18
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=40
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 12 HP (0 blocked). heroHP=88 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Defend. Gains 11 block. Gains 12 Rage. apRemaining=2 heroBlock=11 enemyHP=100
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [WARNING] ABILITY rejected hero=Warrior slot=3 reason=Not enough Rage.
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [WARNING] ABILITY rejected hero=Warrior slot=-1 reason=Invalid ability number.
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=3 heroBlock=0 enemyHP=483
+[2026-12-02 09:50:28] [WARNING] ABILITY rejected hero=Warrior slot=0 reason=This free card was already used this turn.
+[2026-12-02 09:50:28] [INFO] ENEMY Test attacks for 1 HP (0 blocked). heroHP=99 heroBlock=0 enemyBlock=0
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Light Attack. Deals 17 damage. Gains 20 Rage. apRemaining=3 heroBlock=0 enemyHP=466
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Test ai=false
+[2026-12-02 09:50:28] [INFO] ABILITY Warrior uses Light Attack x2. Deals 34 damage. Gains 40 Rage. apRemaining=2 heroBlock=0 enemyHP=466
+[2026-12-02 09:50:28] [INFO] RUN start hero=Warrior intelligentAI=false
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=0 type=TREASURE
+[2026-12-02 09:50:28] [INFO] TREASURE gold=30 balance=30
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=1 type=REST
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=2 type=SHOP
+[2026-12-02 09:50:28] [INFO] SHOP opened stage=1 items=4
+[2026-12-02 09:50:28] [INFO] RUN start hero=Warrior intelligentAI=false
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=0 type=TREASURE
+[2026-12-02 09:50:28] [INFO] TREASURE gold=30 balance=30
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=1 type=REST
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=2 type=SHOP
+[2026-12-02 09:50:28] [INFO] SHOP opened stage=1 items=4
+[2026-12-02 09:50:28] [WARNING] PURCHASE rejected: insufficient gold for Worn Helm price=16 balance=0
+[2026-12-02 09:50:28] [INFO] RUN start hero=Warrior intelligentAI=false
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=0 type=TREASURE
+[2026-12-02 09:50:28] [INFO] TREASURE gold=30 balance=30
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=1 type=REST
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=2 type=SHOP
+[2026-12-02 09:50:28] [INFO] SHOP opened stage=1 items=4
+[2026-12-02 09:50:28] [INFO] PURCHASE gear=Worn Helm price=14 remainingGold=286
+[2026-12-02 09:50:28] [INFO] RUN start hero=Warrior intelligentAI=true
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=0 type=TREASURE
+[2026-12-02 09:50:28] [INFO] TREASURE gold=30 balance=30
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=1 type=REST
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=2 type=SHOP
+[2026-12-02 09:50:28] [INFO] SHOP opened stage=1 items=4
+[2026-12-02 09:50:28] [INFO] SHOP closed row=3
+[2026-12-02 09:50:28] [INFO] NODE selected stage=1 row=3 type=BOSS
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Golem King ai=true
+[2026-12-02 09:50:28] [INFO] AI enemy=Golem King attackScore=64 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:50:28] [INFO] DEBUG result=enemy defeated
+[2026-12-02 09:50:28] [INFO] COMBAT victory stage=1 encounter=BOSS gold=50
+[2026-12-02 09:50:28] [INFO] ENCHANT reward skipped
+[2026-12-02 09:50:28] [INFO] NODE selected stage=2 row=0 type=TREASURE
+[2026-12-02 09:50:28] [INFO] TREASURE gold=40 balance=120
+[2026-12-02 09:50:28] [INFO] NODE selected stage=2 row=1 type=REST
+[2026-12-02 09:50:28] [INFO] NODE selected stage=2 row=2 type=SHOP
+[2026-12-02 09:50:28] [INFO] SHOP opened stage=2 items=4
+[2026-12-02 09:50:28] [INFO] SHOP closed row=3
+[2026-12-02 09:50:28] [INFO] NODE selected stage=2 row=3 type=BOSS
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Baby Dragon ai=true
+[2026-12-02 09:50:28] [INFO] AI enemy=Baby Dragon attackScore=64 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:50:28] [INFO] DEBUG result=enemy defeated
+[2026-12-02 09:50:28] [INFO] COMBAT victory stage=2 encounter=BOSS gold=55
+[2026-12-02 09:50:28] [INFO] ENCHANT reward skipped
+[2026-12-02 09:50:28] [INFO] NODE selected stage=3 row=0 type=TREASURE
+[2026-12-02 09:50:28] [INFO] TREASURE gold=50 balance=225
+[2026-12-02 09:50:28] [INFO] NODE selected stage=3 row=1 type=REST
+[2026-12-02 09:50:28] [INFO] NODE selected stage=3 row=2 type=SHOP
+[2026-12-02 09:50:28] [INFO] SHOP opened stage=3 items=4
+[2026-12-02 09:50:28] [INFO] SHOP closed row=3
+[2026-12-02 09:50:28] [INFO] NODE selected stage=3 row=3 type=BOSS
+[2026-12-02 09:50:28] [INFO] COMBAT start hero=Warrior enemy=Undead King ai=true
+[2026-12-02 09:50:28] [INFO] AI enemy=Undead King attackScore=64 defendScore=45 selected=ATTACK reason=pressure the hero heroBlock=0
+[2026-12-02 09:50:28] [INFO] DEBUG result=enemy defeated
+[2026-12-02 09:50:28] [INFO] COMBAT victory stage=3 encounter=BOSS gold=60
+[2026-12-02 09:50:28] [INFO] RUN completed all stages hero=Warrior
+[2026-12-02 09:50:28] [INFO] ENCHANT reward skipped
+[2026-12-02 09:50:28] [INFO] TEST final successful log assertion
+[2026-12-02 09:50:28] [SEVERE] TEST simulated recoverable failure
+java.lang.IllegalStateException: expected test exception
+	at GameTests.lambda$main$45(GameTests.java:330)
+	at GameTests.test(GameTests.java:25)
+	at GameTests.main(GameTests.java:329)

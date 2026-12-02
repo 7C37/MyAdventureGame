@@ -21,6 +21,10 @@ public class AdventurePanel extends JPanel {
     private final CombatPanel battlePanel; //fight display
     /** inventory screen flag */
     private boolean inventoryOpen; //true while viewing bag
+    /** reusable non-combat screen to avoid rebuild flicker */
+    private final JPanel menuColumn; //same menu container after every click
+    private final JScrollPane menuScroll; //keeps viewport and layout stable
+    private final JLabel status; //updates feedback without replacing screen
 
     /** starts gui for selected hero
      * @param game existing adventure run
@@ -34,6 +38,19 @@ public class AdventurePanel extends JPanel {
         setLayout(new BorderLayout(12,12));
         setBackground(new Color(23,27,39));
         setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
+        menuColumn=column(); //create the menu once, not on every click
+        JPanel holder=new JPanel(new GridBagLayout()); //centered menu holder
+        holder.setBackground(getBackground());
+        holder.add(menuColumn);
+        menuScroll=new JScrollPane(holder); //stable viewport prevents flashing
+        menuScroll.setBorder(null);
+        menuScroll.getViewport().setBackground(getBackground());
+        menuScroll.getViewport().addComponentListener(new ComponentAdapter() {
+            /** scales controls when the viewport changes */
+            @Override public void componentResized(ComponentEvent e) { resizeColumn(menuColumn,menuScroll); }
+        });
+        status=label("",15); //persistent feedback row
+        status.setHorizontalAlignment(SwingConstants.CENTER);
         refresh("Choose a location to visit.");
     }
     /** creates readable screen label
@@ -79,32 +96,28 @@ public class AdventurePanel extends JPanel {
      */
     private void refresh(String message) {
         SoundManager.playMusic(game.getCombat()==null?"exploration":"battle"); //switch only at battle boundaries
-        removeAll();
         if(game.getCombat()!=null) {
+            if(battlePanel.getParent()!=this) {
+                removeAll(); //switch from menu to combat only once
+                add(battlePanel,BorderLayout.CENTER);
+            }
             battlePanel.start(game.getCombat(),game.getStage().getName(),()->refresh(game.resolveBattle()),exit);
-            add(battlePanel,BorderLayout.CENTER);
         } else {
-            JPanel panel=column(); //active menu
-            if(!game.getEnchantOffers().isEmpty()) showEnchantReward(panel);
-            else if(game.isFinished()) showResult(panel);
-            else if(game.isShopping()) showShop(panel);
-            else if(inventoryOpen) showInventory(panel);
-            else showMap(panel);
-            JPanel holder=new JPanel(new GridBagLayout()); //centers menu in available area
-            holder.setBackground(getBackground());
-            holder.add(panel);
-            JScrollPane scroll=new JScrollPane(holder); //scrolls if inventory is long
-            scroll.setBorder(null);
-            scroll.getViewport().setBackground(getBackground());
-            scroll.getViewport().addComponentListener(new ComponentAdapter() {
-                /** resizes menu controls when the viewport changes */
-                @Override public void componentResized(ComponentEvent e) { resizeColumn(panel,scroll); }
-            });
-            add(scroll,BorderLayout.CENTER);
-            SwingUtilities.invokeLater(()->resizeColumn(panel,scroll));
-            JLabel status=label(message,15); //operation feedback
-            status.setHorizontalAlignment(SwingConstants.CENTER);
-            add(status,BorderLayout.SOUTH);
+            if(menuScroll.getParent()!=this) {
+                removeAll(); //switch back from combat only when necessary
+                add(menuScroll,BorderLayout.CENTER);
+                add(status,BorderLayout.SOUTH);
+            }
+            menuColumn.removeAll(); //update contents within the same scroll viewport
+            if(!game.getEnchantOffers().isEmpty()) showEnchantReward(menuColumn);
+            else if(game.isFinished()) showResult(menuColumn);
+            else if(game.isShopping()) showShop(menuColumn);
+            else if(inventoryOpen) showInventory(menuColumn);
+            else showMap(menuColumn);
+            status.setText(message);
+            resizeColumn(menuColumn,menuScroll); //size before painting, not on a later event
+            menuColumn.revalidate();
+            menuColumn.repaint();
         }
         revalidate();
         repaint();
@@ -115,6 +128,9 @@ public class AdventurePanel extends JPanel {
      */
     private void resizeColumn(JPanel panel,JScrollPane scroll) {
         Dimension view=scroll.getViewport().getExtentSize(); //available screen space
+        if(view.width<100||view.height<100) {
+            view=new Dimension(getWidth()-44,getHeight()-36); //initial size before first layout
+        }
         if(view.width<100||view.height<100) return;
         double scale=Math.max(1,Math.min(1.6,Math.min(view.width/1100.0,view.height/700.0))); //menu scale
         int width=Math.min(view.width-85,(int)Math.round(430*scale)); //button width
@@ -213,7 +229,7 @@ public class AdventurePanel extends JPanel {
         for(int i=0;i<slots.length;i++) {
             int index=i; //unequip target
             Equipment worn=game.getInventory().getEquipped(slots[i]); //worn item
-            if(worn==null) addButton(panel,slots[i]+" - Empty",()->refresh("That slot is empty."));
+            if(worn==null) addButton(panel,slots[i]+" - Empty",()->status.setText("That slot is empty."));
             else itemButton(panel,worn,"Unequip",()->{
                 String result=game.unequipItem(index); //backend unequip
                 SoundManager.effect(result.startsWith("Unequipped ")?"EquipOff":"CantDoSomething");
@@ -296,6 +312,7 @@ public class AdventurePanel extends JPanel {
         addButton(panel,"Main Menu",exit);
     }
 }
+
 
 
 

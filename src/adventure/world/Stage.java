@@ -30,7 +30,7 @@ public class Stage {
                 boss="Golem King";
             }
             case 2 -> {
-                name="The Lost Ruins";
+                name="The Underground Forest";
                 normals=new String[]{"Mushroom Folk","Flytrap Walker"};
                 elite="Moss Golem";
                 boss="Baby Dragon";

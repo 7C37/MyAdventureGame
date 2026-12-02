@@ -154,6 +154,7 @@ public class AbilityCard extends JButton {
      * @return image or null
      */
     private static BufferedImage load(String path) {
+        if(!AssetMode.hasFullAssets()) return null; //uniform text mode
         if(images.containsKey(path)) return images.get(path);
         BufferedImage img=null; //loaded image
         try { img=ImageIO.read(new File(ROOT+path)); }
@@ -183,6 +184,84 @@ public class AbilityCard extends JButton {
         FontMetrics fm=g.getFontMetrics(); //centered label
         g.drawString(text,(width-fm.stringWidth(text))/2,y);
     }
+    /** fits a text-mode line inside its card without crossing other rows
+     * @param g card drawing context
+     * @param value displayed text
+     * @param baseline text baseline
+     * @param width card width
+     * @param desired preferred font size
+     * @param color line color
+     */
+    private void plainLine(Graphics2D g,String value,int baseline,int width,int desired,Color color) {
+        int size=Math.max(8,desired); //legible minimum
+        Font font=new Font("SansSerif",Font.BOLD,size); //responsive type
+        while(size>8&&g.getFontMetrics(font).stringWidth(value)>width-12)
+            font=font.deriveFont((float)--size);
+        FontMetrics metrics=g.getFontMetrics(font); //text width
+        String shown=value; //displayed text
+        while(shown.length()>1&&metrics.stringWidth(shown)>width-12)
+            shown=shown.substring(0,shown.length()-1); //clip rare oversized labels
+        if(!shown.equals(value)) shown=shown.length()>2?shown.substring(0,shown.length()-1)+"…":"…";
+        g.setFont(font);
+        g.setColor(color);
+        g.drawString(shown,Math.max(5,(width-metrics.stringWidth(shown))/2),baseline);
+    }
+    /** draws a separate, clean layout when external card artwork is missing
+     * @param g drawing context
+     * @param width button width
+     * @param height button height
+     */
+    private void paintPlainCard(Graphics2D g,int width,int height) {
+        int cw=Math.min(width,(int)(height*180.0/252)); //same card aspect ratio
+        int x=(width-cw)/2; //center the frame
+        g.translate(x,0);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setColor(new Color(27,30,43));
+        g.fillRoundRect(0,0,cw-1,height-1,11,11); //solid background prevents bleed-through
+        g.setColor(new Color(177,185,202));
+        g.drawRoundRect(0,0,cw-1,height-1,11,11); //frame outline
+        plainLine(g,title,Math.max(17,(int)(height*.12)),cw,Math.max(11,Math.min(14,cw/9)),Color.WHITE);
+        if(apCost>0||!affixes.isEmpty()) {
+            int badgeWidth=Math.min(cw-12,Math.max(38,cw/3)); //compact cost label
+            int badgeY=(int)(height*.20); //below title, above enchants
+            g.setColor(apCost==0?new Color(48,115,84):new Color(67,120,203));
+            g.fillRoundRect(6,badgeY,badgeWidth,19,5,5);
+            plainLine(g,apCost+" AP",badgeY+13,badgeWidth+12,11,Color.WHITE);
+        }
+        if(!affixes.isEmpty()) {
+            int badgeHeight=Math.max(15,Math.min(24,(int)(height*.112))); //one row per enchant
+            int gap=Math.max(3,Math.min(6,height/45)); //separate enchants
+            int top=(int)(height*.38); //free space between AP and effects
+            for(int i=0;i<affixes.size();i++) {
+                Enchantment enchant=affixes.get(i); //permanent card modifier
+                int y=top+i*(badgeHeight+gap); //stack two enchants
+                g.setColor(new Color(39,45,62));
+                g.fillRoundRect(7,y,cw-14,badgeHeight,6,6);
+                g.setColor(RARITY[enchant.rarity().ordinal()]);
+                g.drawRoundRect(7,y,cw-15,badgeHeight-1,6,6); //rarity outline
+                plainLine(g,enchant.shortName(),y+badgeHeight/2+4,cw,10,RARITY[enchant.rarity().ordinal()]);
+            }
+        }
+        String[] effects=effect.split(" \\| "); //separate damage, block, or healing
+        String[] resources=resource.split(" / "); //resource costs and turn limits
+        int count=effects.length+resources.length; //dedicated bottom rows
+        int rowGap=Math.max(11,Math.min(15,height/13)); //prevents overlapping baselines
+        int start=height-9-(count-1)*rowGap; //anchor all rows at bottom
+        for(int i=0;i<effects.length;i++)
+            plainLine(g,effects[i],start+i*rowGap,cw,Math.max(9,Math.min(12,cw/10)),new Color(243,239,227));
+        for(int i=0;i<resources.length;i++)
+            plainLine(g,resources[i],start+(effects.length+i)*rowGap,cw,Math.max(9,Math.min(11,cw/11)),new Color(185,218,246));
+        if(!affordable||!isEnabled()) {
+            g.setColor(new Color(0,0,0,isEnabled()?75:125));
+            g.fillRoundRect(0,0,cw,height,11,11);
+        }
+        if(getModel().isRollover()&&isEnabled()) {
+            g.setColor(new Color(247,219,119,215));
+            g.setStroke(new BasicStroke(2f));
+            g.drawRoundRect(1,1,cw-3,height-3,10,10);
+        }
+    }
     /** paints frame, ability art, enchant icons, and calculated stat values
      * @param g graphics context
      */
@@ -190,6 +269,11 @@ public class AbilityCard extends JButton {
         Graphics2D art=(Graphics2D)g.create(); //local graphics
         int width=getWidth(),height=getHeight(); //available card size
         if(width<20||height<20) { art.dispose(); return; }
+        if(!AssetMode.hasFullAssets()) {
+            paintPlainCard(art,width,height); //dedicated text-mode layout
+            art.dispose();
+            return;
+        }
         art.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         int cw=Math.min(width,(int)(height*180.0/252)); //frame ratio
         int x=(width-cw)/2; //center within button
@@ -213,6 +297,13 @@ public class AbilityCard extends JButton {
         if(apCost>0) {
             BufferedImage gem=load("cost_gems/cost_"+apCost+".png"); //ap gem
             if(gem!=null) art.drawImage(gem,4,(int)(height*.23),Math.max(20,Math.min(cw/4,31)),Math.max(20,Math.min(cw/4,31)),null);
+            else {
+                art.setColor(new Color(67,120,203));
+                art.fillRoundRect(4,(int)(height*.23),Math.max(28,cw/3),20,5,5); //drawn ap gem
+                art.setColor(Color.WHITE);
+                art.setFont(new Font("SansSerif",Font.BOLD,11));
+                art.drawString(apCost+" AP",7,(int)(height*.23)+14);
+            }
         } else if(!affixes.isEmpty()) {
             art.setColor(new Color(93,211,148));
             drawText(art,"0 AP",(int)(height*.26),cw,11);
@@ -224,6 +315,13 @@ public class AbilityCard extends JButton {
                 BufferedImage enchantIcon=load("icons/"+affixes.get(i).icon()); //affix picture
                 int px=start+i*(size+5),py=(int)(height*.61); //enchant badge position
                 if(enchantIcon!=null) art.drawImage(enchantIcon,px,py,size,size,null);
+                else {
+                    art.setColor(new Color(47,52,70));
+                    art.fillRoundRect(px,py,size,size,3,3);
+                    art.setColor(Color.WHITE);
+                    art.setFont(new Font("SansSerif",Font.BOLD,Math.max(10,size-7)));
+                    art.drawString(affixes.get(i).name().substring(0,1),px+size/3,py+size-5);
+                }
                 art.setColor(RARITY[affixes.get(i).rarity().ordinal()]);
                 art.drawRoundRect(px-1,py-1,size+1,size+1,3,3); //rarity-colored border
             }
@@ -248,6 +346,3 @@ public class AbilityCard extends JButton {
         art.dispose();
     }
 }
-
-
-

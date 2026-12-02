@@ -99,7 +99,7 @@ public class CombatPanel extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(8,12,6,12));
         JPanel stats=new JPanel(); //compact stat panel
         stats.setLayout(new BoxLayout(stats,BoxLayout.Y_AXIS));
-        stats.setBackground(new Color(13,18,30,195));
+        stats.setBackground(AssetMode.hasFullAssets()?new Color(13,18,30,195):new Color(13,18,30)); //solid in text mode to prevent repaint ghosts
         stats.setBorder(BorderFactory.createEmptyBorder(7,10,7,10));
         JLabel name=new JLabel(player?battle.getPlayer().getName():battle.getEnemy().getName()); //fighter title
         name.setFont(new Font("SansSerif",Font.BOLD,20));
@@ -136,6 +136,7 @@ public class CombatPanel extends JPanel {
             stats.add(enemyBlockText);
         }
         SpritePanel art=player?makeHeroSprite():makeEnemySprite(); //animated fighter
+        art.setFallbackLabel(player?battle.getPlayer().getName():battle.getEnemy().getName()); //text-mode fighter name
         if(player) heroArt=art;
         else enemyArt=art;
         panel.add(new AnchorHud(stats,art),BorderLayout.NORTH); //hud above its matching sprite

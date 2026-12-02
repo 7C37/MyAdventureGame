@@ -136,7 +136,7 @@ public final class SoundManager {
     public static void playMusic(String name) {
         if(!name.equals("exploration")&&!name.equals("battle")) return;
         currentTrack=name;
-        if(!musicEnabled) return;
+        if(!musicEnabled||!AssetMode.hasFullAssets()) return; //silent text mode
         Clip next=tracks.get(name); //existing music clip
         if(next==null) {
             next=loadMusic(name);
@@ -153,7 +153,7 @@ public final class SoundManager {
      * @param name effect filename without extension
      */
     public static void effect(String name) {
-        if(!effectsEnabled) return;
+        if(!effectsEnabled||!AssetMode.hasFullAssets()) return; //silent text mode
         List<Voice> pool=effects.computeIfAbsent(name,k->new ArrayList<>()); //sound channels
         long now=System.nanoTime(); //time for safe channel reuse
         Voice voice=null; //available playback channel
@@ -177,6 +177,14 @@ public final class SoundManager {
         voice.clip.setFramePosition(0);
         voice.playedAt=now;
         voice.clip.start();
+    }
+    /** stops or resumes music when switching presentation modes */
+    public static void refreshMode() {
+        if(!AssetMode.hasFullAssets()) {
+            if(activeMusic!=null) activeMusic.stop(); //text mode stays silent
+            for(List<Voice> pool:effects.values())
+                for(Voice voice:pool) { voice.clip.stop(); voice.playedAt=0; }
+        } else if(musicEnabled) playMusic(currentTrack); //restore chosen track
     }
     /** enables or mutes music
      * @param enabled music setting

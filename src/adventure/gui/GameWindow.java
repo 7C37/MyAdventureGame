@@ -26,6 +26,9 @@ public class GameWindow extends JFrame {
     private boolean testingCards; //false by default
     /** optional utility-based enemy decision making */
     private boolean intelligentEnemies; //legacy cycle by default
+    /** live appearance controls */
+    private JLabel modeNotice; //menu mode indicator
+    private JCheckBox musicOption,effectsOption; //audio settings widgets
 
     /** builds the phase 2 window */
     public GameWindow() {
@@ -145,6 +148,11 @@ public class GameWindow extends JFrame {
         space(group);
         group.add(label("Phase 2",16));
         space(group);
+        modeNotice=label("",14); //explains text mode when enabled
+        modeNotice.setText(AssetMode.canUseIllustratedMode()?"Text mode - selected in Options":"Text mode - optional media not installed");
+        modeNotice.setVisible(!AssetMode.hasFullAssets());
+        group.add(modeNotice);
+        space(group);
         group.add(button("New Game",()->cards.show(pages,"characters")));
         space(group);
         group.add(button("Options",()->cards.show(pages,"options")));
@@ -179,24 +187,59 @@ public class GameWindow extends JFrame {
         });
         group.add(ai);
         space(group);
-        JCheckBox music=new JCheckBox("Enable music",SoundManager.isMusicEnabled()); //music setting
+        JCheckBox illustrated=new JCheckBox("Enable illustrated mode (requires assets)",AssetMode.hasFullAssets()); //display mode
+        illustrated.setBackground(group.getBackground());
+        illustrated.setForeground(Color.WHITE);
+        illustrated.setAlignmentX(Component.CENTER_ALIGNMENT);
+        illustrated.setEnabled(AssetMode.canUseIllustratedMode()); //cannot draw media if missing
+        illustrated.addActionListener(e->{
+            AssetMode.setIllustratedMode(illustrated.isSelected()); //switch without changing game rules
+            adventure.util.GameLogger.info("OPTION illustratedMode="+AssetMode.hasFullAssets());
+            SoundManager.refreshMode(); //mute or restore the chosen music
+            updateModeOptions(); //redraw menu and update audio controls
+        });
+        group.add(illustrated);
+        space(group);
+        JCheckBox music=new JCheckBox("Enable music",AssetMode.hasFullAssets()&&SoundManager.isMusicEnabled()); //music setting
         music.setBackground(group.getBackground());
         music.setForeground(Color.WHITE);
         music.setAlignmentX(Component.CENTER_ALIGNMENT);
         music.addActionListener(e->SoundManager.setMusicEnabled(music.isSelected()));
+        music.setEnabled(AssetMode.hasFullAssets()); //media unavailable in text mode
         group.add(music);
+        musicOption=music; //keep control for mode switches
         space(group);
-        JCheckBox sounds=new JCheckBox("Enable sound effects",SoundManager.isEffectsEnabled()); //sfx setting
+        JCheckBox sounds=new JCheckBox("Enable sound effects",AssetMode.hasFullAssets()&&SoundManager.isEffectsEnabled()); //sfx setting
         sounds.setBackground(group.getBackground());
         sounds.setForeground(Color.WHITE);
         sounds.setAlignmentX(Component.CENTER_ALIGNMENT);
         sounds.addActionListener(e->SoundManager.setEffectsEnabled(sounds.isSelected()));
+        sounds.setEnabled(AssetMode.hasFullAssets()); //media unavailable in text mode
         group.add(sounds);
+        effectsOption=sounds; //keep control for mode switches
         space(group);
         group.add(button("Back",()->cards.show(pages,"menu")));
         panel.add(group);
         responsiveMenu(panel,group); //scale centered menu
         return panel;
+    }
+    /** refreshes menu appearance and audio controls after a mode change */
+    private void updateModeOptions() {
+        boolean enhanced=AssetMode.hasFullAssets(); //current presentation
+        if(modeNotice!=null) {
+            modeNotice.setText(AssetMode.canUseIllustratedMode()?"Text mode - selected in Options":"Text mode - optional media not installed");
+            modeNotice.setVisible(!enhanced);
+            modeNotice.getParent().revalidate();
+        }
+        if(musicOption!=null) {
+            musicOption.setEnabled(enhanced);
+            musicOption.setSelected(enhanced&&SoundManager.isMusicEnabled()); //keep saved preference
+        }
+        if(effectsOption!=null) {
+            effectsOption.setEnabled(enhanced);
+            effectsOption.setSelected(enhanced&&SoundManager.isEffectsEnabled());
+        }
+        pages.repaint(); //ArtPanel responds to current mode during painting
     }
     /** builds character selection
      * @return selection screen
@@ -243,6 +286,10 @@ public class GameWindow extends JFrame {
          * @param path file location
          */
         public ArtPanel(String path) {
+            if(!AssetMode.canUseIllustratedMode()) {
+                setBackground(new Color(23,27,39)); //no external background available
+                return;
+            }
             try {
                 art=ImageIO.read(new File(path));
             } catch(IOException e) {
@@ -256,7 +303,7 @@ public class GameWindow extends JFrame {
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if(art==null) return;
+            if(art==null||!AssetMode.hasFullAssets()) return; //toggle backdrop without reload
             double scale=Math.max(getWidth()/(double)art.getWidth(),getHeight()/(double)art.getHeight()); //cover screen
             int w=(int)(art.getWidth()*scale),h=(int)(art.getHeight()*scale); //scaled size
             g.drawImage(art,(getWidth()-w)/2,(getHeight()-h)/2,w,h,null);

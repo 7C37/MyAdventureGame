@@ -19,7 +19,7 @@ public class EnchantTile extends JButton {
         Color color=COLORS[enchant.rarity().ordinal()]; //rarity theme
         String hex=String.format("#%02x%02x%02x",color.getRed(),color.getGreen(),color.getBlue()); //html color
         setText("<html><div style='width:400px'><b style='color:"+hex+"'>"+enchant.rarity()+" "+enchant.name()+"</b><br>"+enchant.description()+"<br>Choose enchant</div></html>");
-        setIcon(readIcon(enchant.icon()));
+        setIcon(readIcon(enchant.icon(),enchant.name(),color));
         setIconTextGap(15);
         setHorizontalAlignment(SwingConstants.LEFT);
         setHorizontalTextPosition(SwingConstants.RIGHT);
@@ -37,9 +37,12 @@ public class EnchantTile extends JButton {
     }
     /** loads existing ability art as an enchant icon
      * @param filename icon name
+     * @param name enchant name
+     * @param color rarity tint
      * @return enlarged pixel icon
      */
-    private Icon readIcon(String filename) {
+    private Icon readIcon(String filename,String name,Color color) {
+        if(!AssetMode.hasFullAssets()) return placeholderIcon(name,color); //text-mode icon
         try {
             BufferedImage img=ImageIO.read(new File("assets/images/ui/cards/icons/"+filename)); //existing ability icon
             if(img==null) return null;
@@ -51,7 +54,27 @@ public class EnchantTile extends JButton {
             return new ImageIcon(enlarged);
         } catch(Exception e) {
             System.err.println("Enchantment icon unavailable: "+filename);
-            return null;
+            return placeholderIcon(name,color);
         }
+    }
+    /** creates a readable enchant badge with no art files
+     * @param name enchant title
+     * @param color rarity tint
+     * @return in-memory icon
+     */
+    private Icon placeholderIcon(String name,Color color) {
+        BufferedImage img=new BufferedImage(48,48,BufferedImage.TYPE_INT_ARGB); //drawn icon
+        Graphics2D g=img.createGraphics();
+        g.setColor(new Color(21,29,43));
+        g.fillRoundRect(1,1,46,46,9,9);
+        g.setColor(color);
+        g.setStroke(new BasicStroke(2));
+        g.drawRoundRect(1,1,45,45,9,9);
+        String letter=name.substring(0,1).toUpperCase(); //enchant initial
+        g.setFont(new Font("SansSerif",Font.BOLD,23));
+        FontMetrics fm=g.getFontMetrics();
+        g.drawString(letter,(48-fm.stringWidth(letter))/2,32);
+        g.dispose();
+        return new ImageIcon(img);
     }
 }

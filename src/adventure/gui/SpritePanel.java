@@ -30,6 +30,9 @@ public class SpritePanel extends JComponent {
     private int index; //frame index
     /** action after one-time clip */
     private Runnable completion; //animation callback
+    /** text-mode replacement for missing sprites */
+    private String fallbackLabel="Fighter",fallbackAction="idle"; //name and current action
+    private Timer fallbackTimer; //brief action cue for text mode
 
     /** creates animated panel and loads idle strip
      * @param path idle png
@@ -66,6 +69,13 @@ public class SpritePanel extends JComponent {
     /** gets horizontal sprite alignment for its matching hud */
     public double getHorizontalAnchor() { return horizontalAnchor; }
 
+    /** sets a readable combatant name for the media-free display
+     * @param name fighter name
+     */
+    public void setFallbackLabel(String name) {
+        if(name!=null&&!name.isBlank()) fallbackLabel=name;
+        repaint();
+    }
     /** registers all frames in a sprite strip
      * @param name animation key
      * @param path sprite png
@@ -85,6 +95,7 @@ public class SpritePanel extends JComponent {
      * @param maxFrames maximum number of frames
      */
     public void register(String name,String path,int width,int height,boolean loop,int maxFrames) {
+        if(!AssetMode.hasFullAssets()) return; //use in-memory text fighter instead
         try {
             BufferedImage sheet=ImageIO.read(new File(path)); //full sprite strip
             if(sheet==null||width<=0||height<=0||maxFrames<1)
@@ -107,7 +118,12 @@ public class SpritePanel extends JComponent {
      */
     public void play(String name) {
         Clip clip=clips.get(name); //requested animation
-        if(clip==null) return;
+        if(clip==null) {
+            if(fallbackTimer!=null) fallbackTimer.stop();
+            fallbackAction=name;
+            repaint();
+            return;
+        }
         timer.stop();
         completion=null;
         current=clip;
@@ -122,7 +138,16 @@ public class SpritePanel extends JComponent {
     public void playOnce(String name,Runnable after) {
         Clip clip=clips.get(name); //requested action
         if(clip==null) {
-            if(after!=null) after.run();
+            if(fallbackTimer!=null) fallbackTimer.stop();
+            fallbackAction=name;
+            repaint();
+            fallbackTimer=new Timer(260,e->{
+                if(!"death".equals(name)) fallbackAction="idle";
+                repaint();
+                if(after!=null) after.run();
+            }); //brief visible action cue without external animation
+            fallbackTimer.setRepeats(false);
+            fallbackTimer.start();
             return;
         }
         play(name);
@@ -160,7 +185,41 @@ public class SpritePanel extends JComponent {
     @Override
     public void removeNotify() {
         timer.stop();
+        if(fallbackTimer!=null) fallbackTimer.stop();
         super.removeNotify();
+    }
+    /** draws a readable fighter card and current action without any sprites
+     * @param g drawing context
+     */
+    private void paintTextFighter(Graphics g) {
+        if(getWidth()<20||getHeight()<20) return;
+        Graphics2D art=(Graphics2D)g.create(); //local text avatar
+        boolean hero=fallbackLabel.equals("Warrior")||fallbackLabel.equals("Rogue")||fallbackLabel.equals("Wizard");
+        Color accent=hero?new Color(103,184,233):new Color(215,136,169); //hero/enemy tint
+        int width=Math.min(getWidth()-10,Math.max(100,(int)(172*sceneScale))); //responsive placeholder width
+        int height=Math.min(getHeight()-12,Math.max(68,(int)(116*sceneScale))); //responsive placeholder height
+        int x=(int)(getWidth()*horizontalAnchor-width/2.0); //match character anchor
+        x=Math.max(4,Math.min(getWidth()-width-4,x));
+        int y=Math.max(4,getHeight()-height-6); //same floor position as normal sprites
+        art.setColor(new Color(16,23,37,225));
+        art.fillRoundRect(x,y,width,height,14,14);
+        art.setColor(accent);
+        art.setStroke(new BasicStroke(2));
+        art.drawRoundRect(x,y,width-1,height-1,14,14);
+        art.setFont(new Font("SansSerif",Font.BOLD,Math.max(11,Math.min(19,width/10))));
+        FontMetrics fm=art.getFontMetrics();
+        String label=fallbackLabel; //readable enemy or hero name
+        while(fm.stringWidth(label)>width-12&&art.getFont().getSize()>10) {
+            art.setFont(art.getFont().deriveFont(art.getFont().getSize2D()-1));
+            fm=art.getFontMetrics();
+        }
+        art.drawString(label,x+(width-fm.stringWidth(label))/2,y+height/2-2);
+        art.setColor(new Color(221,230,242));
+        art.setFont(new Font("SansSerif",Font.PLAIN,Math.max(10,Math.min(14,width/12))));
+        String state=fallbackAction.toUpperCase(); //action or idle label
+        fm=art.getFontMetrics();
+        art.drawString(state,x+(width-fm.stringWidth(state))/2,y+height/2+23);
+        art.dispose();
     }
     /** paints sprite at its assigned battle position
      * @param g drawing context
@@ -169,8 +228,7 @@ public class SpritePanel extends JComponent {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         if(current==null) {
-            g.setColor(Color.LIGHT_GRAY);
-            g.drawString("Missing sprite",10,getHeight()/2);
+            paintTextFighter(g);
             return;
         }
         BufferedImage img=current.frames()[index]; //current frame
